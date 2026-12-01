@@ -1,0 +1,18 @@
+body {
+    font-family: Arial;
+    background-color: #eeeeee;
+}
+
+header {
+    background-color: #222222;
+    padding: 10px;
+}
+
+h2 {
+    color: #ff4500;
+}
+
+button {
+    background-color: #ff4500;
+    color: white;
+}
