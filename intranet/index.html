@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+    <meta charset="UTF-8">
+    <title>Tung-Tuning Intranet</title>
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #eeeeee;
+        }
+        header {
+            background-color: #222222;
+            padding: 10px;
+        }
+        h2 {
+            color: #ff4500;
+        }
+        button {
+            background-color: #ff4500;
+            color: white;
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="js/app.js"></script>
+</head>
+<body>
+    <header>
+        <img src="logo.png" alt="Tung-Tuning">
+    </header>
+
+    <h2>Saioa hasi</h2>
+    <div id="idContainerLogin">
+        <label for="inErabiltzailea">Erabiltzailea:</label>
+        <input type="text" id="inErabiltzailea">
+        <label for="inPasahitza">Pasahitza:</label>
+        <input type="password" id="inPasahitza">
+        <button type="button" id="btnLogin">Sartu</button>
+    </div>
+
+    <h2>Iruzkinak</h2>
+    <div id="idContainerGet"></div>
+
+    <h2>Iruzkin berria</h2>
+    <div id="idContainerInsert">
+        <label for="inTestua">Testua:</label>
+        <input type="text" id="inTestua">
+        <button type="button" id="btnInsert">Gorde</button>
+    </div>
+
+    <p><a href="/glpi/" target="_blank">GLPI</a></p>
+</body>
+</html>
