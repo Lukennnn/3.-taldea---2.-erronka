@@ -1,6 +1,6 @@
 # 3. taldea · 2. erronka · Tung-Tuning
 
-## Egoera (2026-12-02)
+## Egoera (2026-12-03)
 
 | Zer | Egoera | Non |
 |---|---|---|
@@ -13,6 +13,7 @@
 | Intranetaren datu-basea (MySQL) | Eginda | `sql/intranet_db.sql` |
 | HTTPS (ziurtagiri autosinatua, HTTP → HTTPS) | Eginda | Apache `default-ssl` |
 | SFTP (OpenSSH, `sftp` taldea, /srv/sftp karpetak) | Eginda | VM 111 · 22 ataka |
+| Telelanerako VPNa (pfSense IPsec IKEv2, asier/luken/enol) | Prozesuan | Eginda eta aplikatuta; etxetik sartzeko ikastetxeak UDP 500/4500 → 192.168.71.240 ireki behar ditu · [dokumentazioa/vpn](dokumentazioa/vpn/README.md) |
 | FTP anonimoa | Egiteke | |
 | GLPI 12 (zerbitzarian, /glpi) | Prozesuan | Web instalatzailea amaitzeke · `zerbitzariak/glpi-*.sh` |
 | WordPress DMZ-n (VM 112, 192.168.20.21) | Prozesuan | Instalatuta; 1. erronkako weba migratzeke · `zerbitzariak/wp-*.sh` |
@@ -53,5 +54,6 @@ PHP fitxategietako `$pass` zerbitzarian bakarrik dago (ez da GitHub-era igotzen)
 
 - [Dokumentazio teknikoa](dokumentazioa/README.md)
 - [SEA 1. kontrol-puntua](dokumentazioa/SEA-KP1.md)
+- [Telelanerako VPNa](dokumentazioa/vpn/README.md)
 - [Sare-eskema](dokumentazioa/sare-eskema.png)
 - [Egunerokoa (Word)](dokumentazioa/Erronka_2_Egunerokoa.docx) · [Gaurko laburpena (Word)](dokumentazioa/SEA_Egindakoa_2026-12-02.docx)
