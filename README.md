@@ -1,6 +1,6 @@
 # 3. taldea · 2. erronka · Tung-Tuning
 
-## Egoera (2026-12-03)
+## Egoera (2026-12-03, arratsaldea)
 
 | Zer | Egoera | Non |
 |---|---|---|
@@ -14,6 +14,12 @@
 | HTTPS (ziurtagiri autosinatua, HTTP → HTTPS) | Eginda | Apache `default-ssl` |
 | SFTP (OpenSSH, `sftp` taldea, /srv/sftp karpetak) | Eginda | VM 111 · 22 ataka |
 | Telelanerako VPNa (pfSense IPsec IKEv2, asier/luken/enol) | Prozesuan | Eginda eta aplikatuta; etxetik sartzeko ikastetxeak UDP 500/4500 → 192.168.71.240 ireki behar ditu · [dokumentazioa/vpn](dokumentazioa/vpn/README.md) |
+| Proxmox babeskopiak (vzdump, igandero 105/111/112) | Eginda | Datacenter → Backup |
+| DNS erregistroak (A, CNAME, MX, tungtuning.eus) eta RDP | Eginda | Windows Server (VM 104) |
+| IDS (Suricata pfSense-n) | Prozesuan | Instalatuta, WAN-en konfiguratzeke |
+| jQuery lokalean (WAE KP2) | Prozesuan | `dokumentazioa/konponketak/jquery.sh` |
+| Konfiantza-harremana (2. enpresa, enpresa2.lan) | Egiteke | 3taldea nodoan bigarren DC-a |
+| HA + failover proba, RAID | Egiteke | |
 | FTP anonimoa | Egiteke | |
 | GLPI 12 (zerbitzarian, /glpi) | Prozesuan | Web instalatzailea amaitzeke · `zerbitzariak/glpi-*.sh` |
 | WordPress DMZ-n (VM 112, 192.168.20.21) | Prozesuan | Instalatuta; 1. erronkako weba migratzeke · `zerbitzariak/wp-*.sh` |
@@ -55,5 +61,7 @@ PHP fitxategietako `$pass` zerbitzarian bakarrik dago (ez da GitHub-era igotzen)
 - [Dokumentazio teknikoa](dokumentazioa/README.md)
 - [SEA 1. kontrol-puntua](dokumentazioa/SEA-KP1.md)
 - [Telelanerako VPNa](dokumentazioa/vpn/README.md)
+- Gida errazak: [Orokorra](dokumentazioa/Dokumentazio_Orokorra.docx) · [Proxmox](dokumentazioa/Proxmox_Gida.docx) · [KP1](dokumentazioa/KP1_Gida.docx) · [KP2](dokumentazioa/KP2_Gida.docx)
+- [Konponketak eta ebidentziak](dokumentazioa/Konponketak_2026-12-03.docx)
 - [Sare-eskema](dokumentazioa/sare-eskema.png)
 - [Egunerokoa (Word)](dokumentazioa/Erronka_2_Egunerokoa.docx) · [Gaurko laburpena (Word)](dokumentazioa/SEA_Egindakoa_2026-12-02.docx)
