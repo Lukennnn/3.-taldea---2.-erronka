@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# VM baten kontsolan testua idatzi (qm monitor -> sendkey). Erabilera: python3 idatzi.py <vmid> <us|es> <fitxategia>
+# VM baten kontsolan testua idatzi (QMP send-key, Proxmox-en perl modulua).
+# Erabilera: python3 idatzi.py <vmid> <us|es> <fitxategia>
 import subprocess, sys, time
 vm, km, f = sys.argv[1], sys.argv[2], sys.argv[3]
 US = {' ':'spc','-':'minus','/':'slash','.':'dot',',':'comma',';':'semicolon',':':'shift-semicolon',
@@ -17,12 +18,18 @@ def key(c):
     if c in M: return M[c]
     if c.isupper(): return 'shift-' + c.lower()
     return c
-p = subprocess.Popen(['qm', 'monitor', vm], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, text=True)
+perl = ("use PVE::QemuServer::Monitor qw(mon_cmd); $|=1; while(<STDIN>){chomp; "
+        "my @k=map {{type=>'qcode',data=>$_}} split /-/; "
+        "eval { mon_cmd(%s,'send-key',keys=>\\@k) }; print STDERR $@ if $@; "
+        "select(undef,undef,undef,0.04);}" % vm)
+p = subprocess.Popen(['perl', '-e', perl], stdin=subprocess.PIPE, text=True)
+for _ in range(20):
+    p.stdin.write('backspace\n')
 for line in open(f, encoding='utf-8'):
     line = line.rstrip('\n')
     if not line or line.startswith('#!'): continue
     for c in line:
-        p.stdin.write('sendkey %s\n' % key(c)); p.stdin.flush(); time.sleep(0.05)
-    p.stdin.write('sendkey ret\n'); p.stdin.flush()
-    print('>', line); time.sleep(4)
-p.stdin.write('quit\n'); p.stdin.flush(); p.wait(timeout=10)
+        p.stdin.write(key(c) + '\n')
+    p.stdin.write('ret\n'); p.stdin.flush()
+    print('>', line, flush=True); time.sleep(5)
+p.stdin.close(); p.wait()
