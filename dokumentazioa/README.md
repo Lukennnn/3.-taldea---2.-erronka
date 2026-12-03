@@ -1,6 +1,6 @@
 # 3. taldea (Tung-Tuning) · 2. erronka — Dokumentazio teknikoa
 
-Egoera: 2026-12-02
+Egoera: 2026-12-03
 
 ![Sare-eskema](sare-eskema.png)
 
@@ -54,6 +54,7 @@ Abioa automatikoa (`onboot=1`): 105 → 111/104 → 106.
 
 - Interfazeak: WAN (em0), LAN (em1), DMZ/OPT1 (em2).
 - DMZ arauak: DMZ → LAN **blokeatuta**, DMZ → Internet **baimenduta**.
+- **Telelanerako VPNa**: IPsec IKEv2, erabiltzaile/pasahitzarekin (asier, luken, enol). Bezeroek `10.10.30.0/24` tarteko IP bat jasotzen dute eta Proxmox sarera (`192.168.71.0/24`) sartzen dira. Xehetasunak: [vpn/README.md](vpn/README.md).
 
 | NAT (port forward) | Helburua | Zertarako |
 |---|---|---|
@@ -142,6 +143,7 @@ Xehetasunak eta egiaztapenak: [SEA-KP1.md](SEA-KP1.md).
 | DFS | Domeinuko PC batetik: `\\3taldea.lan\Partekatuak` |
 | Windows atazak | VM 104 → *Programador de tareas* → `Babeskopia-Langileak`, `Antibirusa-Eskaneoa` |
 | Cron | VM 111 edo `proxmox` nodoa: `sudo crontab -l` |
+| VPN | Windows-eko VPN bezeroa → `192.168.71.240` (IKEv2, asier/luken/enol) · [vpn/README.md](vpn/README.md) |
 
 ## 12. Egoera
 
@@ -156,5 +158,6 @@ Xehetasunak eta egiaztapenak: [SEA-KP1.md](SEA-KP1.md).
 | SFTP | ✅ |
 | Cron babeskopiak + Webmin | ✅ |
 | DFS + Windows atazak (babeskopia, antibirusa) | ✅ |
+| Telelanerako VPNa (pfSense IPsec IKEv2) | 🟡 Eginda; etxetik sartzeko ikastetxeak UDP 500/4500 ireki behar ditu |
 | MongoDB | 🟡 Prest, datu-basea konfiguratzeko |
 | WordPress DMZ-ra migratzea | 🟡 Egiteko |
