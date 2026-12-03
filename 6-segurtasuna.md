@@ -1,0 +1,59 @@
+# Segurtasuna — Tung-Tuning
+
+> **Taldea:** 3. taldea · **Erronka:** 2.
+> **Edukia:** sare diseinua, pfSense, DMZ, VPNa eta IDS.
+
+---
+
+## 1. Sare diseinua
+
+![](irudiak/sare-eskema.png)
+
+---
+
+## 2. Suebakia (pfSense)
+
+- LAN, WAN eta DMZ banatuta.
+- DMZ → LAN **blokeatuta**, DMZ → Internet baimenduta.
+- NAT: 443 → intraneta, 22 → SFTP, 10000 → Webmin, 8443 → WordPress.
+
+<!-- Argazkia: Firewall → NAT eta DMZ arauak. -->
+![](irudiak/seg-01-pfsense.png)
+
+---
+
+## 3. Telelanerako VPNa
+
+| Zer | Balioa |
+|-----|--------|
+| Mota | IPsec IKEv2 (pfSense) |
+| Autentifikazioa | Erabiltzailea + pasahitza (asier, luken, enol) |
+| Bezeroa | Windows-eko VPN bezeroa (ez da ezer instalatu behar) |
+| Sarbidea | Proxmox-en bi nodoak (192.168.71.0/24) |
+
+> **Oharra:** etxetik sartzeko, ikastetxeak UDP 500 eta 4500 atakak pfSense-ra bideratu behar ditu.
+
+<!-- Argazkia: VPN → IPsec (Phase 1/2) eta Windows-eko konexioa. -->
+![](irudiak/seg-02-vpn.png)
+
+---
+
+## 4. IDS (Suricata)
+
+pfSense-n Suricata paketea instalatuta. WAN interfazean ET Open arauekin aktibatzen da.
+
+<!-- Argazkia: Services → Suricata eta alertak. -->
+![](irudiak/seg-03-ids.png)
+
+---
+
+## Laburpena
+
+- [x] Sare diseinu egokia
+- [x] Suebakiak martxan (LAN, DMZ, NAT)
+- [x] Telelanerako VPNa
+- [ ] IDS konfiguratuta
+
+---
+
+*Tung-Tuning · 3. taldea · Segurtasuna*
