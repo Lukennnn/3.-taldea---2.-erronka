@@ -39,10 +39,20 @@ idatzi() {  # testua pfSense-ren kontsolan idatzi (US teklatua)
   qm sendkey $VM ret
 }
 
+# pfSense-n exekutatuko den scripta (sh sintaxia; root-en shell-a tcsh da)
+cat > v.sh <<'EOF'
+N=http://192.168.71.215:8099
+fetch -qo /tmp/v.php $N/pf-vpn.php
+php /tmp/v.php > /tmp/v.log 2>&1
+curl -sT /tmp/vpn-ca.crt $N/vpn-ca.crt
+curl -sT /tmp/v.log $N/v.log
+rm -f /tmp/v.php /tmp/v.log /tmp/v.sh
+EOF
+
 echo "pfSense-ren kontsolan idazten..."
 idatzi "8"; sleep 3
-idatzi "fetch -qo /tmp/v.php http://192.168.71.215:8099/pf-vpn.php"; sleep 3
-idatzi "php /tmp/v.php > /tmp/v.log 2>&1; curl -sT /tmp/v.log http://192.168.71.215:8099/v.log; curl -sT /tmp/vpn-ca.crt http://192.168.71.215:8099/vpn-ca.crt; rm -f /tmp/v.php /tmp/v.log"
+idatzi "fetch -qo /tmp/v.sh http://192.168.71.215:8099/v.sh"; sleep 3
+idatzi "sh /tmp/v.sh"
 
 for i in $(seq 1 90); do [ -s v.log ] && break; sleep 2; done
 rm -f pw.txt
