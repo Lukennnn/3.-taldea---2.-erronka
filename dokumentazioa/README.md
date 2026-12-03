@@ -1,6 +1,6 @@
 # 3. taldea (Tung-Tuning) · 2. erronka — Dokumentazio teknikoa
 
-Egoera: 2026-12-03
+Egoera: 2026-12-03 (arratsaldea)
 
 ![Sare-eskema](sare-eskema.png)
 
@@ -159,5 +159,17 @@ Xehetasunak eta egiaztapenak: [SEA-KP1.md](SEA-KP1.md).
 | Cron babeskopiak + Webmin | ✅ |
 | DFS + Windows atazak (babeskopia, antibirusa) | ✅ |
 | Telelanerako VPNa (pfSense IPsec IKEv2) | 🟡 Eginda; etxetik sartzeko ikastetxeak UDP 500/4500 ireki behar ditu |
+| Proxmox babeskopiak (vzdump, igandero) | ✅ |
+| DNS erregistroak (A, CNAME, MX, tungtuning.eus) | ✅ |
+| RDP (Windows Server) | ✅ |
+| IDS (Suricata pfSense-n) | 🟡 Instalatuta, konfiguratzeke |
+| jQuery lokalean (WAE KP2) | 🟡 Egiteke (sudo) |
+| Konfiantza-harremana (2. enpresa) | ⬜ Egiteke |
 | MongoDB | 🟡 Prest, datu-basea konfiguratzeko |
 | WordPress DMZ-ra migratzea | 🟡 Egiteko |
+
+## Gidak (errazak)
+
+- Dokumentazio_Orokorra.docx — proiektua laburki
+- Proxmox_Gida.docx — Proxmox-en non begiratu
+- KP1_Gida.docx eta KP2_Gida.docx — kontrol-puntu bakoitzean non begiratu
