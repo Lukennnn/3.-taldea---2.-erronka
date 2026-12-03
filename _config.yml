@@ -1,0 +1,46 @@
+title: TungTunning
+description: "Proiektuaren dokumentazioa · 3. taldea · 2. Erronka"
+lang: eu
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+
+# Albo-menua (ordena eta testuak hemen aldatzen dira)
+nav:
+  - title: Hasiera
+    url: /
+    code: "⌂"
+    desc: Proiektuaren laburpena
+  - title: WAE
+    url: /1-wae.html
+    code: WAE
+    desc: Web aplikazioak
+  - title: Sistema Eragileak
+    url: /2-sistema-eragileak.html
+    code: SEA
+    desc: DFS, cron, DNS, RDP
+  - title: Sare Zerbitzuak
+    url: /3-sare-zerbitzuak.html
+    code: SZERI
+    desc: Weba, SFTP eta DNS
+  - title: Sistema Banatuak
+    url: /4-sistema-banatuak.html
+    code: SB
+    desc: Klusterra, Ceph, HA
+  - title: Datu-baseak
+    url: /5-datu-baseak.html
+    code: DBKS
+    desc: MySQL eta MongoDB
+  - title: Segurtasuna
+    url: /6-segurtasuna.html
+    code: SIA
+    desc: pfSense, VPN eta IDS
+  - title: Hardwarea
+    url: /7-hardware.html
+    code: HW
+    desc: CPD, SAI, lizentziak
+  - title: Jasangarritasuna
+    url: /8-jasangarritasuna.html
+    code: IRAUNK
+    desc: Plana eta sentsoreak
