@@ -1,7 +1,8 @@
-# Jasangarritasuna — Tung-Tuning
+# Jasangarritasuna — TungTunning
 
-> **Taldea:** 3. taldea · **Erronka:** 2.
+> **Enpresa:** TungTunning (tuning tailerra) · **Taldea:** 3. taldea · **Erronka:** 2.
 > **Edukia:** jasangarritasun plana, ekonomia zirkularra eta sentsoreak.
+> **Araua:** egin, dokumentatu eta justifikatu; dokumentazioak benetako konfigurazioarekin bat etorri behar du.
 
 ---
 
@@ -40,4 +41,4 @@ Mikrokontroladorea sentsoreekin → datuak MongoDB-n gordetzen dira (VM 106).
 
 ---
 
-*Tung-Tuning · 3. taldea · Jasangarritasuna*
+*TungTunning · 3. taldea · Jasangarritasuna*

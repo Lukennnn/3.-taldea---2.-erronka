@@ -1,7 +1,8 @@
-# Sistema Banatuak — Tung-Tuning
+# Sistema Banatuak — TungTunning
 
-> **Taldea:** 3. taldea · **Erronka:** 2.
+> **Enpresa:** TungTunning (tuning tailerra) · **Taldea:** 3. taldea · **Erronka:** 2.
 > **Edukia:** Proxmox klusterra, sareak, Ceph biltegiratzea, babeskopiak eta jarraitutasun altua.
+> **Araua:** egin, dokumentatu eta justifikatu; dokumentazioak benetako konfigurazioarekin bat etorri behar du.
 
 ---
 
@@ -113,6 +114,8 @@ Snapshot moduan egiten da: makinak **ez dira gelditzen**.
 
 Bi nodorekin, bat erortzean quorum-a galtzen da. Horregatik **QDevice** bat gehitu da (CT 114, `192.168.71.253`, `corosync-qnetd`): hirugarren botoa.
 
+**Justifikazioa:** HA-ko makinaren diskoa Ceph-en dago (bi nodoetan kopiatuta), beraz nodo batek huts egitean besteak berehala abiarazi dezake datuak galdu gabe.
+
 ```bash
 pvecm qdevice setup 192.168.71.253
 ha-manager add ct:115 --state started
@@ -144,4 +147,4 @@ ha-manager add ct:115 --state started
 
 ---
 
-*Tung-Tuning · 3. taldea · Sistema Banatuak*
+*TungTunning · 3. taldea · Sistema Banatuak*

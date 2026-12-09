@@ -1,7 +1,8 @@
-# Web Aplikazioak — Tung-Tuning
+# Web Aplikazioak — TungTunning
 
-> **Taldea:** 3. taldea · **Erronka:** 2.
+> **Enpresa:** TungTunning (tuning tailerra) · **Taldea:** 3. taldea · **Erronka:** 2.
 > **Edukia:** intraneta, login-a, iruzkinak, babeskopiak eta GitHub.
+> **Araua:** egin, dokumentatu eta justifikatu; dokumentazioak benetako konfigurazioarekin bat etorri behar du.
 
 ---
 
@@ -71,4 +72,4 @@ Biltegia eta plangintza (**Projects → 2. erronka**), egoerekin (Todo / In prog
 
 ---
 
-*Tung-Tuning · 3. taldea · Web Aplikazioak*
+*TungTunning · 3. taldea · Web Aplikazioak*

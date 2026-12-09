@@ -1,7 +1,8 @@
-# Segurtasuna — Tung-Tuning
+# Segurtasuna — TungTunning
 
-> **Taldea:** 3. taldea · **Erronka:** 2.
+> **Enpresa:** TungTunning (tuning tailerra) · **Taldea:** 3. taldea · **Erronka:** 2.
 > **Edukia:** sare diseinua, pfSense, DMZ, VPNa eta IDS.
+> **Araua:** egin, dokumentatu eta justifikatu; dokumentazioak benetako konfigurazioarekin bat etorri behar du.
 
 ---
 
@@ -16,6 +17,8 @@
 - LAN, WAN eta DMZ banatuta.
 - DMZ → LAN **blokeatuta**, DMZ → Internet baimenduta.
 - NAT: 443 → intraneta, 22 → SFTP, 10000 → Webmin, 8443 → WordPress.
+
+**Justifikazioa:** printzipioa *dena ukatu, behar dena baimendu*. Kanpora begirako weba (WordPress) DMZ-n dago: norbaitek hura hausten badu, ezin du LAN-era pasa (DMZ → LAN blokeatuta).
 
 **Firewall → NAT → Port Forward (WAN-etik barneko zerbitzuetara):**
 
@@ -70,4 +73,4 @@ pfSense-n **Suricata** (IDS) WAN interfazean (`em0`), **ET Open** arauekin (scan
 
 ---
 
-*Tung-Tuning · 3. taldea · Segurtasuna*
+*TungTunning · 3. taldea · Segurtasuna*

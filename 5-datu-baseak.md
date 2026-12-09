@@ -1,7 +1,8 @@
-# Datu-baseak — Tung-Tuning
+# Datu-baseak — TungTunning
 
-> **Taldea:** 3. taldea · **Erronka:** 2.
+> **Enpresa:** TungTunning (tuning tailerra) · **Taldea:** 3. taldea · **Erronka:** 2.
 > **Edukia:** intranetaren datu-basea (MySQL) eta sentsoreen datu-basea (MongoDB).
+> **Araua:** egin, dokumentatu eta justifikatu; dokumentazioak benetako konfigurazioarekin bat etorri behar du.
 
 ---
 
@@ -49,4 +50,4 @@ VM 106 (`192.168.71.245`): MongoDB, Arduino sentsoreen datuetarako.
 
 ---
 
-*Tung-Tuning · 3. taldea · Datu-baseak*
+*TungTunning · 3. taldea · Datu-baseak*

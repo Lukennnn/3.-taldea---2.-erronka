@@ -5,7 +5,7 @@ title: Hasiera
 
 <section class="hero">
   <p class="hero-kicker">2. Erronka · 3. taldea</p>
-  <h1>Tung<span>Tuning</span></h1>
+  <h1>Tung<span>Tunning</span></h1>
   <p>Gure enpresak beste enpresa bat erosi du. Azpiegitura osoa Proxmox klusterrean dago, pfSense suebakiaren atzean: intraneta, GLPI, SFTP, WordPress DMZ-n, Windows domeinua, VPNa eta babeskopiak.</p>
   <div class="chips">
     <span class="chip hot">3taldea.lan</span>
@@ -54,7 +54,10 @@ title: Hasiera
     <tbody>
       <tr><td>proxmox / 3taldea</td><td>Proxmox VE</td><td>Klusterra eta Ceph</td><td><code>.215 / .216</code></td></tr>
       <tr><td>VM 105</td><td>pfSense</td><td>Suebakia, NAT, VPNa, IDS</td><td><code>192.168.71.240</code></td></tr>
-      <tr><td>VM 104</td><td>Windows Server 2019</td><td>AD, DNS, DHCP, DFS</td><td><code>192.168.71.251</code></td></tr>
+      <tr><td>VM 104</td><td>Windows Server 2019</td><td>AD 3taldea.lan, DNS, DHCP, DFS</td><td><code>192.168.71.251</code></td></tr>
+      <tr><td>VM 113</td><td>Windows Server</td><td>AD enpresa2.lan (konfiantza)</td><td><code>192.168.71.252</code></td></tr>
+      <tr><td>NAS</td><td>OpenMediaVault 8</td><td>RAID 5, babeskopiak (SMB)</td><td><code>192.168.71.209</code></td></tr>
+      <tr><td>CT 114 / CT 115</td><td>Debian</td><td>QDevice / HA weba</td><td><code>.253 / Ceph</code></td></tr>
       <tr><td>VM 111</td><td>Ubuntu 26.04</td><td>Intraneta, GLPI, SFTP</td><td><code>192.168.1.22</code></td></tr>
       <tr><td>VM 112</td><td>Ubuntu</td><td>WordPress (DMZ)</td><td><code>192.168.20.21</code></td></tr>
       <tr><td>VM 106</td><td>Windows 11</td><td>MongoDB</td><td><code>192.168.71.245</code></td></tr>

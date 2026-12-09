@@ -1,7 +1,8 @@
-# Hardwarea — Tung-Tuning
+# Hardwarea — TungTunning
 
-> **Taldea:** 3. taldea · **Erronka:** 2.
+> **Enpresa:** TungTunning (tuning tailerra) · **Taldea:** 3. taldea · **Erronka:** 2.
 > **Edukia:** CPD-a eta SAI, berreskuratze-irudiak, lizentziak eta ikusmen murriztuko langileen lanpostuak.
+> **Araua:** egin, dokumentatu eta justifikatu; dokumentazioak benetako konfigurazioarekin bat etorri behar du.
 
 ---
 
@@ -42,4 +43,4 @@
 
 ---
 
-*Tung-Tuning · 3. taldea · Hardwarea*
+*TungTunning · 3. taldea · Hardwarea*

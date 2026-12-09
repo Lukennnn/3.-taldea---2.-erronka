@@ -1,7 +1,8 @@
-# Sare Zerbitzuak — Tung-Tuning
+# Sare Zerbitzuak — TungTunning
 
-> **Taldea:** 3. taldea · **Erronka:** 2.
+> **Enpresa:** TungTunning (tuning tailerra) · **Taldea:** 3. taldea · **Erronka:** 2.
 > **Edukia:** sareak eta DHCP, web zerbitzariak, HTTPS, SFTP eta DNS.
+> **Araua:** egin, dokumentatu eta justifikatu; dokumentazioak benetako konfigurazioarekin bat etorri behar du.
 
 ---
 
@@ -101,4 +102,4 @@ Softwarea eta gidak jaisteko, **irakurtzeko bakarrik**:
 
 ---
 
-*Tung-Tuning · 3. taldea · Sare Zerbitzuak*
+*TungTunning · 3. taldea · Sare Zerbitzuak*

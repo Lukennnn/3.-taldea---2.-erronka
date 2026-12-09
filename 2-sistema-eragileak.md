@@ -1,7 +1,8 @@
-# Sistema Eragileak — Tung-Tuning
+# Sistema Eragileak — TungTunning
 
-> **Taldea:** 3. taldea · **Erronka:** 2.
+> **Enpresa:** TungTunning (tuning tailerra) · **Taldea:** 3. taldea · **Erronka:** 2.
 > **Edukia:** DFS, cron, Windows-eko atazak, DNS, urruneko sarbidea eta konfiantza-harremana.
+> **Araua:** egin, dokumentatu eta justifikatu; dokumentazioak benetako konfigurazioarekin bat etorri behar du.
 
 ---
 
@@ -9,6 +10,8 @@
 
 - **Zerbitzaria:** Windows Server 2019 (VM 104, `192.168.71.251`), domeinua `3taldea.lan`.
 - **Izen-espazioa:** `\\3taldea.lan\Partekatuak` → karpeta `Langileak` (`C:\Datuak\Langileak`).
+
+**Justifikazioa:** domeinuko izen-espazioa (Domain V2) erabiltzean, langileek bide bakarra ikusten dute (`\\3taldea.lan\...`) zerbitzaria zein den jakin gabe; zerbitzari berri bat gehitzean bidea ez da aldatzen.
 
 **Izen-espazioa (Domain V2) eta `Langileak` karpeta Online; proba: `dir \\3taldea.lan\Partekatuak\Langileak`:**
 
@@ -129,4 +132,4 @@ Enpresak beste enpresa bat erosi du, bere domeinuarekin (`enpresa2.lan`). Bi dom
 
 ---
 
-*Tung-Tuning · 3. taldea · Sistema Eragileak*
+*TungTunning · 3. taldea · Sistema Eragileak*
