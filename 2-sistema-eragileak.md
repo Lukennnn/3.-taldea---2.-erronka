@@ -65,8 +65,47 @@ Zona `3taldea.lan`: `pfsense`, `proxmox1`, `proxmox2`, `mail` (A) · `intranet`,
 
 Enpresak beste enpresa bat erosi du, bere domeinuarekin (`enpresa2.lan`). Bi domeinuak **konfiantza-harreman** batekin lotzen dira, langileek bi enpresetako baliabideak baimenekin erabiltzeko.
 
-<!-- Argazkia: AD Domains and Trusts → Trusts. -->
+| | Enpresa 1 | Enpresa 2 |
+|---|---|---|
+| Zerbitzaria | VM 104 (`proxmox` nodoa) | VM 113 `ENPRESA2-DC` (`3taldea` nodoa) |
+| Domeinua | `3taldea.lan` | `enpresa2.lan` (NetBIOS `ENPRESA2`) |
+| IPa | 192.168.71.251 | 192.168.71.252 |
+
+**Pausoak:**
+
+1. VM 113-n baso berria sortu (AD DS eta DNS rolak instalatuta):
+   ```powershell
+   Install-ADDSForest -DomainName enpresa2.lan -DomainNetbiosName ENPRESA2 -InstallDns -Force
+   ```
+2. DNS: domeinu bakoitzak bestearen izenak ebazteko **birbidaltzaile baldintzatua**:
+   ```powershell
+   # VM 104 (3taldea.lan)
+   Add-DnsServerConditionalForwarderZone -Name enpresa2.lan -MasterServers 192.168.71.252 -ReplicationScope Forest
+   # VM 113 (enpresa2.lan)
+   Add-DnsServerConditionalForwarderZone -Name 3taldea.lan -MasterServers 192.168.71.251 -ReplicationScope Forest
+   ```
+3. **Dominios y confianzas de Active Directory** → `3taldea.lan` → Propiedades → Confianzas → *Nueva confianza*: `enpresa2.lan`, **baso-konfiantza**, **bi norabidekoa**, bi domeinuetan sortuta (enpresa2-ren administratzailearen kredentzialekin), autentifikazioa baso osoan.
+4. Egiaztatu: konfiantza berretsi (*Validar*) eta `nltest /domain_trusts`.
+
+**3taldea.lan-eko DNSa: `enpresa2.lan` birbidaltzailea (192.168.71.252):**
+
+![](irudiak/sea-06a-dns-birbidaltzailea.png)
+
+**enpresa2.lan-eko DNSa: `3taldea.lan` birbidaltzailea, eta `intranet.3taldea.lan` ebazten du:**
+
+![](irudiak/sea-06c-enpresa2-dns.png)
+
+**Morroia amaituta: konfiantza sortu eta berretsi da bi aldeetan:**
+
+![](irudiak/sea-06b-trust-morroia.png)
+
+**3taldea.lan → Propiedades → Confianzas: `enpresa2.lan` irteerakoa eta sarrerakoa (Bosque, transitiboa):**
+
 ![](irudiak/sea-06-trust.png)
+
+**Proba enpresa2-tik: `nltest /domain_trusts` eta `Get-ADTrust` → BiDirectional, ForestTransitive:**
+
+![](irudiak/sea-06d-nltest.png)
 
 ---
 
@@ -77,7 +116,7 @@ Enpresak beste enpresa bat erosi du, bere domeinuarekin (`enpresa2.lan`). Bi dom
 - [x] Windows-eko programazioak (babeskopia + antibirusa)
 - [x] DNS erregistroak
 - [x] Urruneko sarbidea (RDP, SSH)
-- [ ] Konfiantza-harremana
+- [x] Konfiantza-harremana (3taldea.lan ↔ enpresa2.lan, baso-konfiantza bi norabidekoa)
 
 ---
 
