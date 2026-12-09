@@ -17,8 +17,17 @@
 - DMZ → LAN **blokeatuta**, DMZ → Internet baimenduta.
 - NAT: 443 → intraneta, 22 → SFTP, 10000 → Webmin, 8443 → WordPress.
 
-<!-- Argazkia: Firewall → NAT eta DMZ arauak. -->
-![](irudiak/seg-01-pfsense.png)
+**Firewall → NAT → Port Forward (WAN-etik barneko zerbitzuetara):**
+
+![](irudiak/seg-01-pfsense-nat.jpg)
+
+**DMZ arauak: DNS baimenduta, LAN eta suebakia blokeatuta, Internet baimenduta:**
+
+![](irudiak/seg-01b-dmz.jpg)
+
+**Proba: Status → System Logs → Firewall, arauek trafikoa blokeatzen dute (Default deny):**
+
+![](irudiak/seg-06-fw-log.jpg)
 
 ---
 
@@ -45,6 +54,10 @@ pfSense-n **Suricata** (IDS) WAN interfazean (`em0`), **ET Open** arauekin (scan
 **Suricata martxan WAN-en (`suricata -i em0`):**
 
 ![](irudiak/seg-03-ids.png)
+
+**Services → Suricata: WAN (em0) interfazea martxan (egoera berdea):**
+
+![](irudiak/seg-05-suricata.jpg)
 
 ---
 

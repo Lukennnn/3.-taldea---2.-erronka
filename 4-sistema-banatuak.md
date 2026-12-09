@@ -49,7 +49,7 @@ Non ikusi: Proxmox → **Datacenter → Cluster**.
 
 ## 4. NASa (OpenMediaVault) — RAID 5
 
-Babeskopiak gordetzeko NAS fisiko bat: **OpenMediaVault 8**, IP finkoa `192.168.71.226`.
+Babeskopiak gordetzeko NAS fisiko bat: **OpenMediaVault 8**, IP finkoa `192.168.71.209`.
 
 | Diskoa | Modeloa | Tamaina | Erabilera |
 |---|---|---|---|
