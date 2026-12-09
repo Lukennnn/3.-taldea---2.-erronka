@@ -27,9 +27,15 @@ Erabiltzaileak: Luken, Enol, Asier. Saioa hasi ondoren iruzkinak irakurri eta id
 
 ## 3. Kanpo liburutegiak
 
-jQuery zerbitzarian bertan (`js/jquery.min.js`), ez Internetetik.
+jQuery zerbitzarian bertan dago (`js/jquery.min.js`, 87 KB), ez `code.jquery.com`-etik. Intranetak Interneterik gabe ere funtzionatzen du.
 
-<!-- Argazkia: index.html eta js karpeta. -->
+```bash
+wget -qO js/jquery.min.js https://code.jquery.com/jquery-3.7.1.min.js
+sed -i 's#https://code.jquery.com/jquery-3.7.1.min.js#js/jquery.min.js#' index.html
+```
+
+**`index.html`-k `js/jquery.min.js` kargatzen du (VM 111):**
+
 ![](irudiak/wae-03-jquery.png)
 
 ---
@@ -47,8 +53,9 @@ Egunero 22:00: datu-basea + web fitxategiak → `/srv/sftp/babeskopiak` (7 egun 
 
 Biltegia eta plangintza (**Projects → 2. erronka**), egoerekin (Todo / In progress / Done).
 
-<!-- Argazkia: GitHub Projects taula. -->
-![](irudiak/wae-05-github.png)
+**GitHub Projects → 2. erronka (Board: Todo / In progress / Done):**
+
+![](irudiak/wae-05-github.jpg)
 
 ---
 
@@ -59,7 +66,7 @@ Biltegia eta plangintza (**Projects → 2. erronka**), egoerekin (Todo / In prog
 - [x] Iruzkinak erakusten dira
 - [x] Segurtasun kopiak
 - [x] GitHub bizirik
-- [ ] Kanpo liburutegien dependentzia kenduta
+- [x] Kanpo liburutegien dependentzia kenduta
 
 ---
 

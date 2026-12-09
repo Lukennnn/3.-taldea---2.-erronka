@@ -40,9 +40,10 @@
 
 ## 4. IDS (Suricata)
 
-pfSense-n Suricata paketea instalatuta. WAN interfazean ET Open arauekin aktibatzen da.
+pfSense-n **Suricata** (IDS) WAN interfazean (`em0`), **ET Open** arauekin (scan, exploit, dos, web_server…). Arauak egunero eguneratzen dira. IDS moduan dago (alertak), ez du trafikoa blokeatzen.
 
-<!-- Argazkia: Services → Suricata eta alertak. -->
+**Suricata martxan WAN-en (`suricata -i em0`):**
+
 ![](irudiak/seg-03-ids.png)
 
 ---
@@ -52,7 +53,7 @@ pfSense-n Suricata paketea instalatuta. WAN interfazean ET Open arauekin aktibat
 - [x] Sare diseinu egokia
 - [x] Suebakiak martxan (LAN, DMZ, NAT)
 - [x] Telelanerako VPNa
-- [ ] IDS konfiguratuta
+- [x] IDS (Suricata) martxan
 
 ---
 

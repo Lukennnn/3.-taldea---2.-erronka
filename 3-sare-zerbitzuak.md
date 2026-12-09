@@ -29,8 +29,25 @@ pfSense-k hiru sare banatzen ditu:
 
 Sarbide segurua: **HTTPS** (HTTP → HTTPS birbideratuta).
 
-<!-- Argazkia: intraneta HTTPS-rekin eta WordPress DMZ-n. -->
-![](irudiak/sz-01-webak.png)
+### WordPress-a DMZ-ra migratu
+
+1. erronkako webgunea (XAMPP, `wordpress_db` + `wp-content`) VM 112-ra eraman da:
+
+1. Datu-basea (`mysqldump`) eta `wp-content` (`tar.gz`) esportatu.
+2. Fitxategiak Proxmox-era igo eta VM 112-ra kopiatu (md5 egiaztatuta).
+3. `wp-migrate.sh`: datu-basea inportatu, `wp-content` kopiatu eta URLak aldatu (`wp search-replace` → `https://192.168.71.240:8443`).
+
+**Migrazioaren emaitza (VM 112):**
+
+![](irudiak/sz-04-wp-migrazioa.png)
+
+**Webgunea DMZ-tik, `https://192.168.71.240:8443`:**
+
+![](irudiak/sz-05-wp-dmz.jpg)
+
+**Babeskopiak: UpdraftPlus plugina instalatuta eta aktibatuta:**
+
+![](irudiak/sz-07-updraftplus.png)
 
 ---
 
@@ -42,6 +59,23 @@ Sarbide segurua: **HTTPS** (HTTP → HTTPS birbideratuta).
 
 <!-- Argazkia: FileZilla konektatuta (192.168.71.240:22). -->
 ![](irudiak/sz-02-sftp.png)
+
+### FTP anonimoa (vsftpd)
+
+Softwarea eta gidak jaisteko, **irakurtzeko bakarrik**:
+
+| Aukera | Balioa |
+|---|---|
+| `anonymous_enable` / `write_enable` | YES / NO |
+| Karpeta | `/srv/ftp/pub` |
+| Mugak | 100 KB/s, 10 bezero, 2 IP bakoitzeko |
+| Pasiboa | 40000-40010 (pfSense NAT) |
+
+**vsftpd martxan (21) eta `pub/` karpeta:**
+
+![](irudiak/sz-06-ftp.png)
+
+**Taldeak:** `sftp` taldeko langileek (luken, enol, asier) SFTP bidez idatz dezakete; kanpokoek FTP anonimoz irakurri bakarrik.
 
 ---
 
@@ -58,9 +92,9 @@ Sarbide segurua: **HTTPS** (HTTP → HTTPS birbideratuta).
 
 - [x] DHCP eta sareak suebakiarekin banatuta
 - [x] Intraneta LAN-en (HTTPS)
-- [ ] WordPress DMZ-ra migratu
+- [x] WordPress DMZ-ra migratu (+ UpdraftPlus)
 - [x] SFTP taldeekin
-- [ ] FTP anonimoa
+- [x] FTP anonimoa (mugekin)
 - [x] DNS erregistroak
 
 ---
