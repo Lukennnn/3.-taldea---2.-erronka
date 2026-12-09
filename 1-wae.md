@@ -44,7 +44,8 @@ sed -i 's#https://code.jquery.com/jquery-3.7.1.min.js#js/jquery.min.js#' index.h
 
 Egunero 22:00: datu-basea + web fitxategiak → `/srv/sftp/babeskopiak` (7 egun gordeta).
 
-<!-- Argazkia: babeskopien fitxategiak. -->
+**Babeskopiak VM 111-n: `intranet_db-*.sql` eta `intranet-web-*.tar.gz`, egunero 22:00:**
+
 ![](irudiak/wae-04-babeskopiak.png)
 
 ---

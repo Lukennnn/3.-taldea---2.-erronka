@@ -10,8 +10,9 @@
 - **Zerbitzaria:** Windows Server 2019 (VM 104, `192.168.71.251`), domeinua `3taldea.lan`.
 - **Izen-espazioa:** `\\3taldea.lan\Partekatuak` → karpeta `Langileak` (`C:\Datuak\Langileak`).
 
-<!-- Argazkia: DFS Management, izen-espazioa eta Langileak karpeta. -->
-![](irudiak/sea-01-dfs.png)
+**Izen-espazioa (Domain V2) eta `Langileak` karpeta Online; proba: `dir \\3taldea.lan\Partekatuak\Langileak`:**
+
+![](irudiak/sea-01-dfs.jpg)
 
 ---
 
@@ -20,13 +21,18 @@
 | Non | Noiz | Zer |
 |-----|------|-----|
 | VM 111 (intraneta) | egunero 22:00 | `intranet_db` + weba → `/srv/sftp/babeskopiak` |
-| Proxmox nodoa | egunero 22:00 | `/etc/pve` + sarea → `/root/babeskopiak` |
-| Proxmox nodoa | 30 minuturo | `ceph health` → log-a |
+| `proxmox` nodoa | egunero 22:00 | `/etc/pve` + sarea → `/root/babeskopiak` (`babeskopia.sh`) |
+| `proxmox` nodoa | 30 minuturo | `ceph health` → log-a (`ceph-egoera.sh`) |
 
 Erraz ikusteko: **Webmin** → System → Scheduled Cron Jobs.
 
-<!-- Argazkia: crontab -l eta Webmin-eko Cron Jobs. -->
+**`proxmox` nodoko `crontab -l` eta sortutako babeskopiak (egunero 22:00):**
+
 ![](irudiak/sea-02-cron.png)
+
+**VM 111-ko cron-aren emaitza: datu-basea + weba egunero `/srv/sftp/babeskopiak`-en:**
+
+![](irudiak/wae-04-babeskopiak.png)
 
 ---
 
@@ -37,17 +43,19 @@ Erraz ikusteko: **Webmin** → System → Scheduled Cron Jobs.
 | `Babeskopia-Langileak` | egunero 22:30 | Langileak karpeta → ZIP `C:\Babeskopiak` |
 | `Antibirusa-Eskaneoa` | egunero 23:00 | Windows Defender: eguneratu + eskaneo azkarra |
 
-<!-- Argazkia: Task Scheduler bi atazekin (Last Run Result 0x0). -->
-![](irudiak/sea-03-atazak.png)
+**Proba: `Start-ScheduledTask` → bi atazak `LastTaskResult 0` eta ZIP berria `C:\Babeskopiak`-en:**
+
+![](irudiak/sea-03-atazak.jpg)
 
 ---
 
 ## 4. DNS erregistroak
 
-Zona `3taldea.lan`: `pfsense`, `proxmox1`, `proxmox2`, `mail` (A) · `intranet`, `glpi`, `webmin` (CNAME) · MX · birbidaltzailea `8.8.8.8` · zona berria `tungtuning.eus`.
+Zona `3taldea.lan`: `pfsense`, `proxmox1`, `proxmox2`, `mail`, `glpi`, `wordpress`, `jitsi` (A) · `intranet`, `webmin` (CNAME → pfsense) · MX · birbidaltzailea `8.8.8.8` · zona berria `tungtuning.eus`.
 
-<!-- Argazkia: DNS Manager eta nslookup intranet.3taldea.lan. -->
-![](irudiak/sea-04-dns.png)
+**Zonako erregistroak eta proba `nslookup intranet.3taldea.lan`:**
+
+![](irudiak/sea-04-dns.jpg)
 
 ---
 
@@ -56,8 +64,9 @@ Zona `3taldea.lan`: `pfsense`, `proxmox1`, `proxmox2`, `mail` (A) · `intranet`,
 - **Windows:** Urruneko mahaigaina (RDP) gaituta → `mstsc /v:192.168.71.251`
 - **Linux:** SSH (`ssh admin3taldea@192.168.71.240`) eta Webmin (`:10000`)
 
-<!-- Argazkia: RDP konexioa eta SSH saioa. -->
-![](irudiak/sea-05-urrunekoa.png)
+**RDP gaituta (`fDenyTSConnections = 0`), suebakiko arauak aktibo eta proba: 3389 (RDP), 22 (SSH) eta 10000 (Webmin) erantzuten dute:**
+
+![](irudiak/sea-05-urrunekoa.jpg)
 
 ---
 

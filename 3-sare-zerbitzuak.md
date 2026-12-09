@@ -54,10 +54,11 @@ Sarbide segurua: **HTTPS** (HTTP → HTTPS birbideratuta).
 ## 3. Fitxategien transferentzia (SFTP)
 
 - OpenSSH, `sftp` taldea, chroot `/srv/sftp`.
-- Karpetak: `softwarea`, `gidak`, `babeskopiak`, `intranet`.
-- Erabiltzaileak: luken, enol, asier.
+- Karpetak: `softwarea`, `gidak`, `babeskopiak` (jabea `root:sftp`, baimenak `2775`: taldeak idatz dezake, fitxategi berriek taldea heredatzen dute).
+- Erabiltzaileak: luken, enol, asier (`sftp` taldean).
 
-<!-- Argazkia: FileZilla konektatuta (192.168.71.240:22). -->
+**`sftp` taldea, karpeten baimenak eta SSH zerbitzua martxan (VM 111):**
+
 ![](irudiak/sz-02-sftp.png)
 
 ### FTP anonimoa (vsftpd)
@@ -83,8 +84,9 @@ Softwarea eta gidak jaisteko, **irakurtzeko bakarrik**:
 
 `intranet.3taldea.lan`, `glpi.3taldea.lan`, `webmin.3taldea.lan` → pfSense. Ikus *Sistema Eragileak*.
 
-<!-- Argazkia: nslookup intranet.3taldea.lan. -->
-![](irudiak/sz-03-dns.png)
+**`3taldea.lan` zonako erregistroak eta proba: `nslookup intranet.3taldea.lan` → pfSense (192.168.71.240):**
+
+![](irudiak/sea-04-dns.jpg)
 
 ---
 
