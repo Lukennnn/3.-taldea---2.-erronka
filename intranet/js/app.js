@@ -51,9 +51,43 @@ function getAll()
                 document.getElementById('idContainerGet').innerHTML = "<ul id='idIruzkinak'></ul>";
                 for (var i = 0; i < response.data.length; i++)
                 {
-                    document.getElementById('idIruzkinak').innerHTML += "<li>" + response.data[i].izena + ": " + response.data[i].testua + "</li>";
+                    var botoia = "";
+                    // Ezabatu botoia norberaren iruzkinetan bakarrik
+                    if (response.data[i].erabiltzaile_id == erabiltzaileId)
+                    {
+                        botoia = " <button type='button' class='btnEzabatu' data-id='" + response.data[i].id + "'>Ezabatu</button>";
+                    }
+                    document.getElementById('idIruzkinak').innerHTML += "<li>" + response.data[i].izena + ": " + response.data[i].testua + botoia + "</li>";
+                }
+                var botoiak = document.getElementsByClassName('btnEzabatu');
+                for (var j = 0; j < botoiak.length; j++)
+                {
+                    botoiak[j].addEventListener('click', ezabatu);
                 }
             }
+        },
+        error: function (xhr) {
+            alert("An AJAX error occured: " + xhr.status + " " + xhr.statusText);
+        }
+    });
+}
+
+function ezabatu(event)
+{
+    var paramData = {
+        'id': event.target.getAttribute('data-id'),
+        'erabiltzaile_id': erabiltzaileId
+    };
+
+    $.ajax({
+        url: "./PHP/delete/index.php",
+        type: 'POST',
+        dataType: 'json',
+        data: { param: JSON.stringify(paramData) },
+        success: function (response)
+        {
+            alert(response.msg);
+            getAll();
         },
         error: function (xhr) {
             alert("An AJAX error occured: " + xhr.status + " " + xhr.statusText);
