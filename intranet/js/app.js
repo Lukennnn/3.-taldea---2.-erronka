@@ -3,7 +3,34 @@ var erabiltzaileId = 0;
 document.addEventListener("DOMContentLoaded", function (event) {
     document.getElementById('btnLogin').addEventListener('click', login);
     document.getElementById('btnInsert').addEventListener('click', insert);
+    document.getElementById('menuHasiera').addEventListener('click', function () { erakutsi('idHasiera'); });
+    document.getElementById('menuIruzkinak').addEventListener('click', function () { erakutsi('idIruzkinOrria'); getAll(); });
+    document.getElementById('menuIrten').addEventListener('click', irten);
+    erakutsi('idLogin');
 })
+
+// Orri bat erakutsi eta besteak ezkutatu. Saioa hasi gabe login orria bakarrik.
+function erakutsi(orria)
+{
+    if (erabiltzaileId == 0)
+    {
+        orria = 'idLogin';
+    }
+    var orriak = document.getElementsByClassName('orria');
+    for (var i = 0; i < orriak.length; i++)
+    {
+        orriak[i].style.display = 'none';
+    }
+    document.getElementById(orria).style.display = 'block';
+    document.getElementById('idMenua').style.display = (erabiltzaileId == 0) ? 'none' : 'block';
+}
+
+function irten()
+{
+    erabiltzaileId = 0;
+    document.getElementById('inPasahitza').value = '';
+    erakutsi('idLogin');
+}
 
 function login()
 {
@@ -25,8 +52,8 @@ function login()
             if (response.msg == "success")
             {
                 erabiltzaileId = response.data[0].id;
-                alert("Ongi etorri, " + response.data[0].izena);
-                getAll();
+                document.getElementById('idIzena').innerHTML = response.data[0].izena;
+                erakutsi('idHasiera');
             } else {
                 alert("Erabiltzailea edo pasahitza ez dira zuzenak");
             }
