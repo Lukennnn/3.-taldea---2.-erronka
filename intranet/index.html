@@ -4,33 +4,54 @@
     <meta charset="UTF-8">
     <title>Tung-Tuning Intranet</title>
     <link rel="stylesheet" href="css/estiloa.css">
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="js/jquery.min.js"></script>
     <script src="js/app.js"></script>
 </head>
 <body>
     <header>
         <img src="logo.png" alt="Tung-Tuning">
+        <nav id="idMenua">
+            <a href="#" id="menuHasiera">Hasiera</a>
+            <a href="#" id="menuIruzkinak">Iruzkinak</a>
+            <a href="/glpi/" target="_blank">GLPI</a>
+            <a href="#" id="menuIrten">Irten</a>
+        </nav>
     </header>
 
-    <h2>Saioa hasi</h2>
-    <div id="idContainerLogin">
-        <label for="inErabiltzailea">Erabiltzailea:</label>
-        <input type="text" id="inErabiltzailea">
-        <label for="inPasahitza">Pasahitza:</label>
-        <input type="password" id="inPasahitza">
-        <button type="button" id="btnLogin">Sartu</button>
-    </div>
+    <main>
+        <!-- 1. Login orria -->
+        <section id="idLogin" class="orria">
+            <h2>Saioa hasi</h2>
+            <div id="idContainerLogin">
+                <label for="inErabiltzailea">Erabiltzailea:</label>
+                <input type="text" id="inErabiltzailea">
+                <label for="inPasahitza">Pasahitza:</label>
+                <input type="password" id="inPasahitza">
+                <button type="button" id="btnLogin">Sartu</button>
+            </div>
+        </section>
 
-    <h2>Iruzkinak</h2>
-    <div id="idContainerGet"></div>
+        <!-- 2. Ongi etorri orria -->
+        <section id="idHasiera" class="orria">
+            <h2>Ongi etorri, <span id="idIzena"></span></h2>
+            <p>Tung-Tuning-en intraneta. Menutik iruzkinak irakurri eta idatzi ditzakezu, edo GLPI-ra joan.</p>
+            <p><a class="botoia" href="/glpi/" target="_blank">GLPI-ra joan</a></p>
+        </section>
 
-    <h2>Iruzkin berria</h2>
-    <div id="idContainerInsert">
-        <label for="inTestua">Testua:</label>
-        <input type="text" id="inTestua">
-        <button type="button" id="btnInsert">Gorde</button>
-    </div>
+        <!-- 3. Iruzkinen orria -->
+        <section id="idIruzkinOrria" class="orria">
+            <h2>Iruzkinak</h2>
+            <div id="idContainerGet"></div>
 
-    <p><a href="/glpi/" target="_blank">GLPI</a></p>
+            <h2>Iruzkin berria</h2>
+            <div id="idContainerInsert">
+                <label for="inTestua">Testua:</label>
+                <input type="text" id="inTestua">
+                <button type="button" id="btnInsert">Gorde</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>Tung-Tuning · 3. taldea</footer>
 </body>
 </html>
