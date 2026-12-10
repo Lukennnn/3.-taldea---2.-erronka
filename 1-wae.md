@@ -28,9 +28,11 @@ Orri guztiek diseinu bera dute (goiburu beltza logoarekin, kolore laranja `#ff45
 3. **Iruzkinak**: testua idatzi → **Gorde**. Norberaren iruzkinek **Ezabatu** botoia dute.
 4. **Irten**: saioa ixten du eta login-era itzultzen da.
 
-**Login-a, hasiera eta iruzkinen orria (menuarekin):**
+**Login orria (TungTunning logoa, menua saioa hasi arte ezkutatuta):**
 
-![](irudiak/wae-01-intraneta.png)
+![](irudiak/wae-01-login.jpg)
+
+Garapena `intranet-garapena` adarrean egin da eta *pull request* batekin bateratu da `main`-era (ikus 6. atala, PR #33).
 
 ---
 
@@ -115,6 +117,10 @@ Egunero 22:00 (cron): datu-basea + web fitxategiak → `/srv/sftp/babeskopiak` (
 
 - Biltegia: intraneta `intranet/` karpetan; garapena **`intranet-garapena`** adarrean, eta *Pull Request* bidez `main`-era.
 - Plangintza: **Projects → 2. erronka**, egoerekin (Todo / In progress / Done) eta egunero eguneratuta.
+
+**`intranet-garapena` adarreko commit-ak, PR #33-n `main`-era bateratzeko:**
+
+![](irudiak/wae-06-pr.jpg)
 
 **GitHub Projects → 2. erronka:**
 

@@ -40,6 +40,15 @@ Get-ADUser -Filter * -SearchBase 'OU=tuning,DC=3taldea,DC=lan' | ? SamAccountNam
 
 ![](irudiak/sea-09-mapatu.png)
 
+**AD kontsultak iragazki eta pipe-ekin (aktibo dauden erabiltzaileak eta talde bakoitzeko kideak):**
+
+```powershell
+Get-ADUser -Filter 'Enabled -eq $true' -SearchBase 'OU=tuning,DC=3taldea,DC=lan' -Properties ScriptPath | Where-Object SamAccountName -ne 'vpn-ldap' | Sort-Object Name | Format-Table Name,SamAccountName,ScriptPath
+Get-ADGroup -Filter * -SearchBase 'OU=tuning,DC=3taldea,DC=lan' | ForEach-Object { $_.Name + ': ' + ((Get-ADGroupMember $_ | Select-Object -ExpandProperty SamAccountName) -join ', ') }
+```
+
+![](irudiak/sea-08-ad-iragazkiak.jpg)
+
 ---
 
 ## 2. Cron programazioak (Linux)
@@ -49,6 +58,8 @@ Get-ADUser -Filter * -SearchBase 'OU=tuning,DC=3taldea,DC=lan' | ? SamAccountNam
 | VM 111 (intraneta) | egunero 22:00 | `intranet_db` + weba → `/srv/sftp/babeskopiak` |
 | `proxmox` nodoa | egunero 22:00 | `/etc/pve` + sarea → `/root/babeskopiak` (`babeskopia.sh`) |
 | `proxmox` nodoa | 30 minuturo | `ceph health` → log-a (`ceph-egoera.sh`) |
+| VM 111 (intraneta) | egunero 03:00 | antirootkit: `chkrootkit` → `/var/log/antirootkit.log` (`antirootkit.sh`) |
+| VM 111 (intraneta) | igandero 04:00 | eguneraketak: `apt-get update && upgrade` (`eguneratu.sh`) |
 
 Erraz ikusteko: **Webmin** → System → Scheduled Cron Jobs.
 
@@ -59,6 +70,12 @@ Erraz ikusteko: **Webmin** → System → Scheduled Cron Jobs.
 **VM 111-ko cron-aren emaitza: datu-basea + weba egunero `/srv/sftp/babeskopiak`-en:**
 
 ![](irudiak/wae-04-babeskopiak.png)
+
+**VM 111-ko segurtasun-cron-ak (`/etc/cron.d/segurtasuna`) eta antirootkit-aren lehen exekuzioa:**
+
+![](irudiak/sea-10-antirootkit.jpg)
+
+> `basename`, `date`, `dirname`, `echo` eta `env` "INFECTED" ateratzen dira, baina **positibo faltsua** da: Ubuntu 26.04-n komando horiek Rust-eko `rust-coreutils` paketekoak dira, eta `dpkg --verify`-ek ez du aldaketarik aurkitzen (fitxategiak paketearen jatorrizkoak dira).
 
 ---
 
