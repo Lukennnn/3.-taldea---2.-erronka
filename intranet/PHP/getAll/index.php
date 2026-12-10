@@ -14,7 +14,7 @@ $options = [
 
 try {
     $pdo = new PDO($dsn, $user, $pass, $options);
-    $sql = "SELECT erabiltzaileak.izena, iruzkinak.testua FROM iruzkinak, erabiltzaileak WHERE iruzkinak.erabiltzaile_id = erabiltzaileak.id";
+    $sql = "SELECT iruzkinak.id, iruzkinak.erabiltzaile_id, erabiltzaileak.izena, iruzkinak.testua FROM iruzkinak, erabiltzaileak WHERE iruzkinak.erabiltzaile_id = erabiltzaileak.id";
     $stmt = $pdo->prepare($sql);
     $stmt->execute();
     $datuak = $stmt->fetchAll();
