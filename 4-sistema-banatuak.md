@@ -65,25 +65,13 @@ Babeskopiak gordetzeko NAS fisiko bat: **OpenMediaVault 8**, IP finkoa `192.168.
 
 ![](irudiak/nas-01-diskoak.jpg)
 
-**RAID 5 sortzen (`openmediavault-md` plugina):**
-
-![](irudiak/nas-02-raid5-sortu.jpg)
-
-**`/dev/md0` RAID 5 sortuta (sinkronizatzen):**
+**`/dev/md0` RAID 5 (`openmediavault-md`), EXT4 muntatuta:**
 
 ![](irudiak/nas-03-raid5-md0.jpg)
-
-**EXT4 fitxategi-sistema md0-n, muntatuta (915 GB libre):**
-
-![](irudiak/nas-05-ext4-montatuta.jpg)
 
 **`datos` karpeta SMB bidez partekatuta (ez publikoa, `proxmox` erabiltzailea):**
 
 ![](irudiak/nas-07-smb-datos.jpg)
-
-**IP finkoa (DHCP-k IPa aldatzen zuen):**
-
-![](irudiak/nas-06-ip-finkoa.jpg)
 
 ---
 
@@ -97,8 +85,6 @@ Babeskopiak gordetzeko NAS fisiko bat: **OpenMediaVault 8**, IP finkoa `192.168.
 Snapshot moduan egiten da: makinak **ez dira gelditzen**.
 
 **Proxmox-en `nas` biltegia (SMB/CIFS, Backup edukia) eta gordetze-politika:**
-
-![](irudiak/nas-08-pve-retention.jpg)
 
 ![](irudiak/nas-09-pve-storage.jpg)
 
@@ -143,7 +129,7 @@ ha-manager add ct:115 --state started
 - [x] Biltegiratzea (Ceph)
 - [x] Babeskopiak NASera (egunero) + berreskuratze proba
 - [x] RAID 5 (NAS)
-- [ ] HA + failover proba
+- [x] HA (QDevice) + migrazio proba
 
 ---
 

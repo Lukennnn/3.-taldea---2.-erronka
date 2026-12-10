@@ -17,6 +17,29 @@
 
 ![](irudiak/sea-01-dfs.jpg)
 
+### Baimenak eta sarbide automatikoa
+
+Saila bakoitzak bere karpeta du, herentzia kenduta eta bere taldearentzat bakarrik:
+
+| Karpeta | Nork (Modify) |
+|---|---|
+| `ARRETA` / `IT` / `MARKETIN` / `TAILERRA` | `3TALDEA\` sail bereko taldea |
+| `Enpresa2` | `ENPRESA2\G_Langileak` (konfiantzaren bidez) |
+
+```powershell
+'ARRETA','IT','MARKETIN','TAILERRA' | % { icacls "C:\Datuak\Langileak\$_" /inheritance:r /grant 'Administradores:(OI)(CI)F' "3TALDEA\$($_):(OI)(CI)M" }
+```
+
+**Sarbide automatikoa:** `NETLOGON\mapatu.bat` (`net use L: \\3taldea.lan\Partekatuak\Langileak`) saioa hastean exekutatzen da; `tuning` OU-ko erabiltzaile guztiei esleitu zaie pipe batekin:
+
+```powershell
+Get-ADUser -Filter * -SearchBase 'OU=tuning,DC=3taldea,DC=lan' | ? SamAccountName -ne 'vpn-ldap' | Set-ADUser -ScriptPath mapatu.bat
+```
+
+**Erabiltzailearen Propiedades → Perfil: saio-hasierako scripta `mapatu.bat`:**
+
+![](irudiak/sea-09-mapatu.png)
+
 ---
 
 ## 2. Cron programazioak (Linux)
@@ -118,6 +141,23 @@ Enpresak beste enpresa bat erosi du, bere domeinuarekin (`enpresa2.lan`). Bi dom
 **Proba enpresa2-tik: `nltest /domain_trusts` eta `Get-ADTrust` → BiDirectional, ForestTransitive:**
 
 ![](irudiak/sea-06d-nltest.png)
+
+### enpresa2.lan-en egitura
+
+| OU | Taldea | Erabiltzaileak |
+|---|---|---|
+| `Enpresa2/Langileak` | `G_Langileak` | ane, jon |
+| `Enpresa2/Zuzendaritza` | `G_Zuzendaritza` | miren |
+
+Karpeta partekatua `\\ENPRESA2-DC\Partekatua` (bi taldeek Modify), `P:` unitatean automatikoki (`mapatu.bat`). `G_Langileak`-ek 3taldea-ko DFSko `Langileak\Enpresa2` karpetan idatz dezake:
+
+```powershell
+Grant-SmbShareAccess -Name Langileak -AccountName ENPRESA2\G_Langileak -AccessRight Change -Force
+```
+
+**3taldea-ko DFSko `Langileak\Enpresa2` karpeta → Seguridad: `ENPRESA2\G_Langileak` (Modificar):**
+
+![](irudiak/sea-07-dfs-enpresa2.png)
 
 ---
 
