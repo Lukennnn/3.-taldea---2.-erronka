@@ -41,7 +41,8 @@
 | Mota | IPsec IKEv2 (pfSense) |
 | Autentifikazioa | Erabiltzailea + pasahitza (asier, luken, enol) |
 | Bezeroa | Windows-eko VPN bezeroa (ez da ezer instalatu behar) |
-| Sarbidea | Proxmox-en bi nodoak (192.168.71.0/24) |
+| Sarbidea | LAN (192.168.1.0/24, zerbitzariak) eta DMZ (192.168.20.0/24); beste trafikoa zuzenean (*split tunnel*) |
+| Bezeroaren konfigurazioa | `vpn-bezeroa.ps1`: `Add-VpnConnection` + `Add-VpnConnectionRoute` LAN eta DMZ-rako |
 
 > **Oharra:** etxetik sartzeko, ikastetxeak UDP 500 eta 4500 atakak pfSense-ra bideratu behar ditu.
 

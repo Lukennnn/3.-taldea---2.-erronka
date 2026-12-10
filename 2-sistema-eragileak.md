@@ -176,6 +176,14 @@ Grant-SmbShareAccess -Name Langileak -AccountName ENPRESA2\G_Langileak -AccessRi
 
 ![](irudiak/sea-07-dfs-enpresa2.png)
 
+**Proba enpresa2-tik: `ENPRESA2\ane`-k `L:\Enpresa2`-n (3taldea-ko DFS) fitxategi bat sortu du:**
+
+![](irudiak/sea-11-trust-fitxategia.jpg)
+
+**3taldea-ko zerbitzarian: fitxategiaren jabea `ane (ENPRESA2\ane)` da (konfiantza-harremanak funtzionatzen du):**
+
+![](irudiak/sea-12-trust-jabea.jpg)
+
 ---
 
 ## Laburpena
