@@ -1,18 +1,55 @@
 body {
     font-family: Arial;
     background-color: #eeeeee;
+    margin: 0;
 }
 
 header {
     background-color: #222222;
     padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+header img {
+    height: 50px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+}
+
+nav a:hover {
+    color: #ff4500;
+}
+
+main {
+    padding: 20px;
 }
 
 h2 {
     color: #ff4500;
 }
 
-button {
+button, .botoia {
     background-color: #ff4500;
     color: white;
+    border: none;
+    padding: 5px 10px;
+    text-decoration: none;
+}
+
+footer {
+    background-color: #222222;
+    color: white;
+    text-align: center;
+    padding: 10px;
+}
+
+/* Hasieran orri guztiak ezkutatuta; app.js-k erakusten du behar dena */
+.orria {
+    display: none;
 }
