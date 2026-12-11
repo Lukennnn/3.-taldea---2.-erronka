@@ -75,6 +75,19 @@ Erraz ikusteko: **Webmin** → System → Scheduled Cron Jobs.
 
 ![](irudiak/sea-10-antirootkit.jpg)
 
+Bi script-ek log-ean idazten dute **zer** exekutatu den eta **noiz** (hasiera eta amaiera `date`-rekin): `/var/log/antirootkit.log` eta `/var/log/eguneratu.log`.
+
+```bash
+# /usr/local/bin/antirootkit.sh
+echo "=== $(date) antirootkit hasi ===" >> /var/log/antirootkit.log
+chkrootkit >> /var/log/antirootkit.log 2>&1
+echo "=== $(date) antirootkit amaitu ===" >> /var/log/antirootkit.log
+# /usr/local/bin/eguneratu.sh
+{ echo "=== $(date) eguneraketa hasi ==="; apt-get update; apt-get -y upgrade; echo "=== $(date) eguneraketa amaitu ==="; } >> /var/log/eguneratu.log 2>&1
+```
+
+![](irudiak/sea-13-cron-loga.png)
+
 > `basename`, `date`, `dirname`, `echo` eta `env` "INFECTED" ateratzen dira, baina **positibo faltsua** da: Ubuntu 26.04-n komando horiek Rust-eko `rust-coreutils` paketekoak dira, eta `dpkg --verify`-ek ez du aldaketarik aurkitzen (fitxategiak paketearen jatorrizkoak dira).
 
 ---
@@ -103,6 +116,16 @@ Zona `3taldea.lan`: `pfsense`, `proxmox1`, `proxmox2`, `mail`, `glpi`, `wordpres
 ---
 
 ## 5. Urruneko sarbidea
+
+**Zergatik:** administratzaileak edozein ekipotatik kudeatu behar ditu AD zerbitzaria eta Linux zerbitzaria, zerbitzari-gelara joan gabe; denbora aurrezten da eta arazoei azkarrago erantzuten zaie.
+
+| Sistema | Tresna | Mota | Justifikazioa |
+|---|---|---|---|
+| Windows (VM 104) | Urruneko mahaigaina (RDP, 3389) | Sistemak berak dakarrena | Windows Server-ek dakar, ez da ezer instalatu behar; saio grafiko osoa (AD, DFS, DNS kontsolak). Trafikoa TLS bidez zifratuta |
+| Linux (VM 111) | SSH (22) | Instalatua (`openssh-server`) | Komando-lerroa, trafiko guztia zifratuta |
+| Linux (VM 111) | Webmin (10000, HTTPS) | Instalatua | Nabigatzailetik kudeaketa grafikoa (cron-ak, zerbitzuak, erabiltzaileak) |
+
+Probak sistema desberdinen artean: Windows-eko PCtik → Linux (SSH eta Webmin) eta Windows-eko PCtik → Windows Server (RDP).
 
 - **Windows:** Urruneko mahaigaina (RDP) gaituta → `mstsc /v:192.168.71.251`
 - **Linux:** SSH (`ssh admin3taldea@192.168.71.240`) eta Webmin (`:10000`)
