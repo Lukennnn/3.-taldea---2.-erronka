@@ -9,7 +9,7 @@
 ## 1. Intraneta
 
 - Helbidea: `https://192.168.71.240/intranet/` (VM 111, LAN-en, pfSense-ren NAT bidez).
-- Egitura: `index.html`, `css/estiloa.css`, `js/app.js` ($.ajax) eta `PHP/` (login, getAll, insert, delete).
+- Egitura: `index.html`, `css/estiloa.css`, `js/app.js` (`fetch()`) eta `PHP/` (login, getAll, insert, delete).
 - Datu-basea: `intranet_db` (`erabiltzaileak`, `iruzkinak`).
 
 | Orria | Zer dago |
@@ -40,7 +40,7 @@ Garapena `intranet-garapena` adarrean egin da eta *pull request* batekin baterat
 
 ```
 Nabigatzailea (index.html + app.js)
-   │  $.ajax POST  param = {"erabiltzailea","pasahitza"} (JSON)
+   │  fetch() POST  param = {"erabiltzailea","pasahitza"} (JSON)
    ▼
 PHP/login  ──► SELECT erabiltzaileak ──► {"msg":"success","data":[{id,izena}]}
 PHP/getAll ──► SELECT iruzkinak + erabiltzaileak ──► [{id,erabiltzaile_id,izena,testua}]
@@ -63,7 +63,7 @@ PHP guztiek egitura bera dute: PDO, *prepared statements* (SQL injekziorik ez) e
 
 **Modu hobea:** orain `erabiltzaile_id` nabigatzailetik bidaltzen da, eta norbaitek alda lezake. Hobea litzateke PHP **saioa** (`session_start()`, `$_SESSION['id']`) login-ean gordetzea eta delete/insert-ek hortik hartzea; gainera *administratzaile* rol bat, edozein iruzkin ezabatu ahal izateko.
 
-> **Oharra (DBKS):** `intranet_web` erabiltzaileari `DELETE` baimena falta zaio (`GRANT DELETE ON intranet_db.iruzkinak`), datu-baseen arduradunak emango du.
+> **Baimena:** `intranet_web` erabiltzaileak `DELETE` baimena du iruzkinen taulan bakarrik (`GRANT DELETE ON intranet_db.iruzkinak TO 'intranet_web'@'localhost'`).
 
 **Iruzkinen orria: norberaren iruzkinetan Ezabatu botoia:**
 
@@ -73,16 +73,14 @@ PHP guztiek egitura bera dute: PDO, *prepared statements* (SQL injekziorik ez) e
 
 ## 4. Kanpo liburutegiak
 
-jQuery zerbitzarian bertan dago (`js/jquery.min.js`), ez `code.jquery.com`-etik. Intranetak Interneterik gabe ere funtzionatzen du, eta egitura bera mantendu da ($.ajax, JSON, PHP).
+Intranetak **ez du kanpo liburutegirik** behar: jQuery kendu da eta `$.ajax`-en ordez nabigatzailearen **`fetch()`** funtzioa erabiltzen da (`eskaera()` funtzioa `js/app.js`-n). Egitura bera mantendu da (POST `param` JSON, PHP erantzuna JSON).
 
-```bash
-wget -qO js/jquery.min.js https://code.jquery.com/jquery-3.7.1.min.js
-sed -i 's#https://code.jquery.com/jquery-3.7.1.min.js#js/jquery.min.js#' index.html
+```js
+fetch(url, { method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ param: JSON.stringify(paramData) }) })
+  .then(r => r.json()).then(funtzioa);
 ```
-
-**`index.html`-k `js/jquery.min.js` kargatzen du (VM 111):**
-
-![](irudiak/wae-03-jquery.png)
 
 ---
 
