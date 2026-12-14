@@ -150,6 +150,7 @@ Zona `3taldea.lan`: `pfsense`, `proxmox1`, `proxmox2`, `mail`, `glpi`, `wordpres
 | Windows (VM 104) | Urruneko mahaigaina (RDP, 3389) | Sistemak berak dakarrena | Windows Server-ek dakar, ez da ezer instalatu behar; saio grafiko osoa (AD, DFS, DNS kontsolak). Trafikoa TLS bidez zifratuta |
 | Linux (VM 111) | SSH (22) | Instalatua (`openssh-server`) | Komando-lerroa, trafiko guztia zifratuta |
 | Linux (VM 111) | Webmin (10000, HTTPS) | Instalatua | Nabigatzailetik kudeaketa grafikoa (cron-ak, zerbitzuak, erabiltzaileak) |
+| Windows bezeroa (VM 107) → AD | RSAT ("Active Directory erabiltzaileak eta ordenagailuak") | Instalatua (Windows-en aukerako ezaugarria) | Administratzaileak bere bezerotik kudeatzen ditu erabiltzaileak, taldeak eta UOak, zerbitzarian saioa hasi gabe |
 
 Probak sistema desberdinen artean: Windows-eko PCtik → Linux (SSH eta Webmin) eta Windows-eko PCtik → Windows Server (RDP).
 
@@ -159,6 +160,17 @@ Probak sistema desberdinen artean: Windows-eko PCtik → Linux (SSH eta Webmin) 
 **RDP gaituta (`fDenyTSConnections = 0`), suebakiko arauak aktibo eta proba: 3389 (RDP), 22 (SSH) eta 10000 (Webmin) erantzuten dute:**
 
 ![](irudiak/sea-05-urrunekoa.jpg)
+
+**RSAT Windows bezero batean (Windows2, VM 107, domeinuan sartuta):**
+
+```powershell
+Get-WindowsCapability -Online -Name Rsat.ActiveDirectory* | Add-WindowsCapability -Online
+dsa.msc
+```
+
+Kontsolak `3taldea.lan` domeinua kudeatzen du bezerotik: UOak, erabiltzaileak eta taldeak ikusten dira.
+
+![](irudiak/sea-18-rsat-bezeroa.jpg)
 
 ---
 
@@ -296,7 +308,7 @@ Grant-SmbShareAccess -Name Langileak -AccountName ENPRESA2\G_Langileak -AccessRi
 - [x] Cron programazioak
 - [x] Windows-eko programazioak (babeskopia + antibirusa)
 - [x] DNS erregistroak
-- [x] Urruneko sarbidea (RDP, SSH)
+- [x] Urruneko sarbidea (RDP, SSH, Webmin, RSAT bezerotik)
 - [x] Konfiantza-harremana (3taldea.lan ↔ enpresa2.lan, baso-konfiantza bi norabidekoa)
 - [x] DFS-ko `L:` unitatea GPO bidez (`Unitateak-mapatu`)
 - [x] Taldekideen erabiltzaileak bi enpresetan, rol desberdinekin
