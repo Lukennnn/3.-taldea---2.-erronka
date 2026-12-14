@@ -32,6 +32,10 @@ Orri guztiek diseinu bera dute (goiburu beltza logoarekin, kolore laranja `#ff45
 
 ![](irudiak/wae-01-login.jpg)
 
+**Kodea Visual Studio Code-n (karpeten egitura eta `index.html`):**
+
+![](irudiak/wae-11-vsc-index.png)
+
 Garapena `intranet-garapena` adarrean egin da eta *pull request* batekin bateratu da `main`-era (ikus 5. atala, PR #33).
 
 ---
@@ -53,6 +57,14 @@ MySQL intranet_db (localhost, erabiltzailea intranet_web)
 
 PHP guztiek egitura bera dute: PDO, *prepared statements* (SQL injekziorik ez) eta JSON erantzuna (`msg` + `data`).
 
+**`js/app.js`: `eskaera()` funtzioak `fetch()` bidez bidaltzen dizkio datuak PHP-ri:**
+
+![](irudiak/wae-12-vsc-app.png)
+
+**`PHP/login/index.php`: PDO konexioa eta erabiltzailearen egiaztapena:**
+
+![](irudiak/wae-13-vsc-login.png)
+
 ---
 
 ## 3. Iruzkinak eta haien kudeaketa
@@ -66,6 +78,10 @@ PHP guztiek egitura bera dute: PDO, *prepared statements* (SQL injekziorik ez) e
 **Iruzkinen orria: norberaren iruzkinetan Ezabatu botoia:**
 
 ![](irudiak/wae-02-iruzkinak.png)
+
+**`PHP/delete/index.php`: iruzkina bere egileak bakarrik ezaba dezake:**
+
+![](irudiak/wae-14-vsc-delete.png)
 
 ---
 
