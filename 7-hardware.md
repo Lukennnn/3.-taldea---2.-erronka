@@ -8,8 +8,25 @@
 
 ## 1. CPD-a eta SAI-a
 
-<!-- Argazkia: CPD-aren eskema eta SAI-a. -->
-![](irudiak/hw-01-cpd.png)
+**Zer dago CPD-an:**
+- Bi zerbitzari fisiko (Proxmox klusterra, `proxmox` eta `3taldea` nodoak).
+- Switch-a.
+- NAS-a (babeskopiak).
+
+**CPD-aren eskakizunak:**
+
+| Arloa | Eskakizuna |
+|---|---|
+| Kokapena | Gela itxia, giltzarekin; sarbidea IT-ko langileentzat bakarrik |
+| Klimatizazioa | 18–27 °C eta % 40–60 hezetasuna; aire girotua etengabe |
+| Elektrizitatea | Linea bereizia, SAI-a eta lurreko konexioa |
+| Suteak | Ke-detektagailua eta CO₂ / gas itzalgailua (ez urarekin) |
+| Antolaketa | Rack-a, kableak etiketatuta, zerbitzarien artean aire-fluxua |
+
+**SAI-a:**
+- **Kontsumoa:** bi zerbitzari (~300 W bakoitza) + switch-a + NAS-a ≈ **800 W**.
+- **Aukeratutakoa:** **1500 VA / 1000 W**, *line-interactive* edo *online* motakoa, **10–15 minutuko** autonomiarekin.
+- **Itzaltze automatikoa:** SAI-a USB bidez konektatzen da, eta **NUT**-ek (*Network UPS Tools*) Proxmox nodoak ordenan itzaltzen ditu bateria agortu baino lehen. Horrela ez da Ceph-eko daturik galtzen.
 
 ---
 
@@ -55,20 +72,60 @@
 
 ---
 
+### Lizentziak (ekipo simulatuen softwarea, GLPI-tik)
+
+| Softwarea | Mota | Ekipoak | Libre ordezkoa |
+|---|---|---|---|
+| Windows 11 / 10 Pro | Jabeduna (OEM, ekipoarekin) | 10 | Ubuntu (TT-IT-02-k erabiltzen du) |
+| Microsoft Office Hasiera eta Enpresa 2021 | Jabeduna (ordainketa bakarra) | 8 | LibreOffice (ekipo guztietan instalatuta) |
+| Adobe Photoshop 2025 | Jabeduna (harpidetza) | 1 (Marketin) | GIMP, Inkscape |
+| ZoomText Fusion | Jabeduna | 2 (Arreta) | NVDA (doakoa) eta Windows-en Lupa |
+| A3 Contabilidad | Jabeduna (harpidetza) | 2 (Finantzak) | — |
+| Autel / ECM Titanium | Jabeduna (diagnosi-hardwarearekin) | 2 (Tailerra) | — |
+| Firefox, 7-Zip, LibreOffice, NVDA, PuTTY, Wireshark | Librea / doakoa | denak | — |
+
+**Ondorioa:**
+- Software librea erabiltzen da lana bera egiten duen guztietan: ofimatika, nabigatzailea, irudiak eta pantaila-irakurgailua.
+- Jabeduna sail bakoitzak behar duenean bakarrik: kontabilitatea, tailerreko diagnosia eta irisgarritasun aurreratua.
+- Lizentziak GLPI-n kontrolatzen dira: *Kudeaketa → Lizentziak*, softwareari lotuta.
+
+---
+
 ## 4. Ikusmen murriztuko langileen lanpostuak
 
-<!-- Argazkia: lanpostuaren egokitzapena. -->
-![](irudiak/hw-04-irisgarritasuna.png)
+Arretako bi langileek ikusmen murriztua dute: **TT-ARR-01** eta **TT-ARR-02**.
+
+**Hardwarea:**
+- 27" monitorea, besoarekin (altuera eta distantzia egokitzeko).
+- Tekla handiko teklatua, kontraste handikoa.
+- Entzungailuak, pantaila-irakurgailua beste langileei traba egin gabe entzuteko.
+- Lanpostuan argi zuzena, islarik gabe.
+
+**Windows-en irisgarritasun-aukerak (*Configuración → Accesibilidad*):**
+
+| Aukera | Konfigurazioa |
+|---|---|
+| Testuaren tamaina | % 150 |
+| Lupa | Gaituta (`Win` + `+`), % 200, pantaila osoa |
+| Kontraste-gaiak | *Desierto* edo *Atardecer* |
+| Saguaren erakuslea | Handia eta horia |
+| Narratzailea / NVDA | NVDA saioa hastean abiarazten da |
+
+**Software gehigarria:**
+- **NVDA**: pantaila-irakurgailu librea.
+- **ZoomText Fusion**: handigailua eta irakurgailua batera.
+
+Biak GLPI-ko inbentarioan agertzen dira ekipo horietan.
 
 ---
 
 ## Laburpena
 
-- [ ] CPD-aren eskakizunak eta SAI-a
+- [x] CPD-aren eskakizunak eta SAI-a
 - [ ] Berreskuratze-irudiak
 - [x] GLPI: ekipoak, taldeak, erabiltzaileak eta asteroko inbentarioa
-- [ ] Lizentzien txostena
-- [ ] Lanpostuen egokitzapena
+- [x] Lizentzien txostena
+- [x] Lanpostuen egokitzapena
 
 ---
 

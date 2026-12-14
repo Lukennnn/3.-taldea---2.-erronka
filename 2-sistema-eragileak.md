@@ -209,6 +209,43 @@ Grant-SmbShareAccess -Name Langileak -AccountName ENPRESA2\G_Langileak -AccessRi
 
 ---
 
+## 7. Bekadunaren ikastaroa: AD komandoz, SSH bidez
+
+**Helburua:** bekadunak AD-ko erabiltzaileak, taldeak eta UOak kudeatzen ikastea, edozein ekipotatik eta zerbitzari-gelara joan gabe, **SSH** bidez (trafikoa zifratuta) eta **PowerShell**-eko `ActiveDirectory` moduluarekin.
+
+**Prestaketa:**
+- Zerbitzarian (VM 104) **OpenSSH Server** instalatuta dago: *Configuración → Aplicaciones → Características opcionales*, `sshd` zerbitzua automatikoa eta 22 ataka irekita.
+- Bekadunaren ekipotik konektatzeko: `ssh Administrador@3taldea.lan@192.168.71.251`, eta gero `powershell`.
+
+**Oinarrizko komandoak:**
+
+| Zer | Komandoa |
+|---|---|
+| UO bat sortu | `New-ADOrganizationalUnit -Name Bekadunak -Path 'OU=tuning,DC=3taldea,DC=lan'` |
+| Talde bat sortu | `New-ADGroup -Name G_Bekadunak -GroupScope Global -Path 'OU=Bekadunak,OU=tuning,DC=3taldea,DC=lan'` |
+| Erabiltzailea sortu (desgaituta) | `New-ADUser -Name 'Bekaduna 1' -SamAccountName bekaduna1 -Path 'OU=Bekadunak,...' -Enabled $false` |
+| Pasahitza jarri eta gaitu | `Set-ADAccountPassword bekaduna1 -Reset -NewPassword (Read-Host -AsSecureString)` · `Enable-ADAccount bekaduna1` |
+| Taldera gehitu | `Add-ADGroupMember -Identity G_Bekadunak -Members bekaduna1` |
+| Aldatu | `Set-ADUser bekaduna1 -Department IT -Title Bekaduna` |
+| Kontsultatu (iragazkiekin) | `Get-ADUser -Filter 'Department -eq "IT"' -SearchBase 'OU=tuning,DC=3taldea,DC=lan'` |
+| Mugitu | `Move-ADObject -Identity '<DN>' -TargetPath 'OU=IT,OU=tuning,DC=3taldea,DC=lan'` |
+| Desgaitu (ezabatu ordez) | `Disable-ADAccount bekaduna1` |
+
+**Kontuz:**
+- Pasahitza ez da inoiz komandoan idazten: `Read-Host -AsSecureString` erabiltzen da.
+- UOak `ProtectedFromAccidentalDeletion` aukerarekin sortzen dira, ustekabean ez ezabatzeko.
+
+**Ariketak bekadunarentzat:**
+1. Sortu `OU=Praktikak` eta bertan `G_Praktikak` taldea.
+2. Sortu bi erabiltzaile desgaituta, eta gehitu taldera pipe batekin: `Get-ADUser -Filter * -SearchBase 'OU=Praktikak,...' | % { Add-ADGroupMember G_Praktikak -Members $_ }`.
+3. Zerrendatu talde bakoitzeko kideak (ikus 1. ataleko kontsulta).
+
+**Proba benetan, PCtik SSH bidez:** `Bekadunak` UOa, `G_Bekadunak` taldea eta `bekaduna1` erabiltzailea (desgaituta, IT saila) sortu dira, eta kontsultak emaitza erakusten du:
+
+![](irudiak/sea-14-bekaduna-ssh.png)
+
+---
+
 ## Laburpena
 
 - [x] DFS sortuta eta egiaztatuta
@@ -217,6 +254,7 @@ Grant-SmbShareAccess -Name Langileak -AccountName ENPRESA2\G_Langileak -AccessRi
 - [x] DNS erregistroak
 - [x] Urruneko sarbidea (RDP, SSH)
 - [x] Konfiantza-harremana (3taldea.lan ↔ enpresa2.lan, baso-konfiantza bi norabidekoa)
+- [x] Bekadunaren ikastaroa: AD-ko erabiltzaileak, taldeak eta UOak SSH bidez
 
 ---
 
