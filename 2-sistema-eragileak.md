@@ -17,6 +17,23 @@
 
 ![](irudiak/sea-01-dfs.jpg)
 
+### Karpetak bi zerbitzaritan, bikoiztu gabe
+
+Izen-espazio berak bi zerbitzaritako karpetak biltzen ditu. Datu bakoitza bere zerbitzarian bakarrik dago, ez da kopiatzen.
+
+| Izen-espazioko karpeta | Benetako kokapena (zerbitzaria) |
+|---|---|
+| `\\3taldea.lan\Partekatuak\Langileak` | `\\WIN-7TJ3LOE34DG\Langileak` (VM 104, 3taldea.lan) |
+| `\\3taldea.lan\Partekatuak\Enpresa2-Partekatua` | `\\ENPRESA2-DC\Partekatua` (VM 113, enpresa2.lan) |
+
+```powershell
+New-DfsnFolder -Path '\\3taldea.lan\Partekatuak\Enpresa2-Partekatua' -TargetPath '\\ENPRESA2-DC\Partekatua'
+```
+
+**Bi helburuak `Online` eta `dir \\3taldea.lan\Partekatuak`-ek biak erakusten ditu:**
+
+![](irudiak/sea-17-dfs-bi-zerbitzari.png)
+
 ### Baimenak eta sarbide automatikoa
 
 Saila bakoitzak bere karpeta du, herentzia kenduta eta bere taldearentzat bakarrik:
@@ -275,7 +292,7 @@ Grant-SmbShareAccess -Name Langileak -AccountName ENPRESA2\G_Langileak -AccessRi
 
 ## Laburpena
 
-- [x] DFS sortuta eta egiaztatuta
+- [x] DFS sortuta eta egiaztatuta (bi zerbitzari, bikoiztu gabe)
 - [x] Cron programazioak
 - [x] Windows-eko programazioak (babeskopia + antibirusa)
 - [x] DNS erregistroak
