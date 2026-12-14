@@ -1,7 +1,7 @@
 # Hardwarea — TungTunning
 
 > **Enpresa:** TungTunning (tuning tailerra) · **Taldea:** 3. taldea · **Erronka:** 2.
-> **Edukia:** CPD-a eta SAI, berreskuratze-irudiak, lizentziak eta ikusmen murriztuko langileen lanpostuak.
+> **Edukia:** CPD-a, SAI-a eta *hot-swap* gailuak, berreskuratze-irudiak, lizentziak eta ikusmen murriztuko langileen lanpostuak.
 > **Araua:** egin, dokumentatu eta justifikatu; dokumentazioak benetako konfigurazioarekin bat etorri behar du.
 
 ---
@@ -27,6 +27,40 @@
 - **Kontsumoa:** bi zerbitzari (~300 W bakoitza) + switch-a + NAS-a ≈ **800 W**.
 - **Aukeratutakoa:** **1500 VA / 1000 W**, *line-interactive* edo *online* motakoa, **10–15 minutuko** autonomiarekin.
 - **Itzaltze automatikoa:** SAI-a USB bidez konektatzen da, eta **NUT**-ek (*Network UPS Tools*) Proxmox nodoak ordenan itzaltzen ditu bateria agortu baino lehen. Horrela ez da Ceph-eko daturik galtzen.
+- **Itzaltze-ordena:** lehenik makina birtualak, gero NAS-a eta azkenik Proxmox nodoak.
+
+**SAI motak eta tentsio-egonkorgailuak:**
+
+| Mota | Nola babesten du | TungTunning-en |
+|---|---|---|
+| *Offline (standby)* | Argia joatean bateriara pasatzen da (4–10 ms) | Ez |
+| *Line-interactive* + AVR | Tentsio-igoerak eta -jaitsierak AVR-arekin zuzentzen ditu, bateria erabili gabe | Administratzaileen PCak |
+| *Online* (bihurketa bikoitza) | Irteera beti inbertsoretik: 0 ms, tentsio garbia | CPD-ko rack-a |
+
+Tentsio-egonkorgailu (AVR) hutsak gorabeherak zuzentzen ditu, baina ez du itzalaldietan babesten. Bulegoko PC arruntak sobretentsio-babesa duen regleta batera konektatzen dira.
+
+**Etxeko hardwarea eta enpresakoa:**
+
+| Ezaugarria | Etxeko PCa | Enpresako zerbitzaria |
+|---|---|---|
+| Memoria | DDR arrunta | ECC (akatsak zuzentzen ditu) |
+| Elikadura | Iturri bakarra | 2 iturri erredundante, *hot-swap* |
+| Diskoak | Barnean, torlojuz | Aurrealdeko *hot-swap* badiak, RAID-ean |
+| Kudeaketa | Ez dago | iDRAC / IPMI: urrunetik piztu eta kontsola |
+| Erabilera | Egunean 8 h | 24/7 |
+
+Hardware berezia behar dute: datu-baseek eta birtualizazioak (ECC eta RAM asko), fitxategi-zerbitzariek (RAID eta *hot-swap* diskoak) eta 24/7 zerbitzuek (iturri erredundanteak eta SAI-a).
+
+**Beroan alda daitezkeen gailuak (*hot-swap*):**
+
+| Gailua | Teknologia | Non |
+|---|---|---|
+| Diskoak (*caddy*-an) | SATA AHCI / SAS | NAS-a (RAID 5) eta zerbitzariak |
+| Elikadura-iturriak | PSU 1+1 erredundantea | Zerbitzariak |
+| SAI-aren bateriak | Bateria-pakete aldagarriak | CPD-ko SAI-a |
+| Kanpoko diskoak | USB 3.2 | Kopien txandaketa |
+
+Disko bat aldatzeko: UEFI-n AHCI eta *Hot-Plug* gaituta, diskoa sistema eragilean lineaz kanpo jarri, atera eta berria sartu. RAID-ak bere kabuz berreraikitzen du (*resync*), zerbitzua eten gabe.
 
 ---
 
@@ -47,6 +81,30 @@
 - Bezero mota bakoitzerako (IT, bulegoa, tailerra, irisgarritasuna) **irudi bat** egiten da, ekipo bat prestatu ondoren (SE + softwarea + domeinua).
 - Irudia NAS-ean gordetzen da, Windows-en *Copia de seguridad (imagen del sistema)* edo Clonezilla bidez.
 - Ekipo bat hondatzean, irudia berrezartzen da eta minutu gutxitan lanean dago.
+
+| Metodoa | Zer da | Denbora ekipoko | Noiz |
+|---|---|---|---|
+| Instalazio estandarra | SE-a ISO-tik, gero driverrak eta aplikazioak banan-banan | 2–3 h | Lehen ekipoa, irudia sortzeko |
+| Aurreinstalazioa (OEM) | Fabrikatzaileak instalatutako SE-a | ~30 min | Ekipo bakarra, irudirik gabe |
+| Irudia | Disko osoaren kopia, aplikazio eta konfigurazioarekin | 10–15 min | Ekipo asko berdin prestatzeko eta matxuren ondoren |
+
+Domeinuko ekipoek SID bakarra behar dute; horregatik irudia hartu aurretik Windows orokortzen da: `sysprep /generalize /oobe /shutdown`.
+
+**Abio-sekuentziak eta partizio-tresnak:**
+
+| Abioa | Nola aktibatu | Erabilera |
+|---|---|---|
+| Diskoa (lehenetsia) | UEFI-ko abio-ordena | Eguneroko abioa |
+| USB | F12 / F11 abio-menua | Clonezilla, instalazioak |
+| Sarea (PXE) | Abio-menua | Irudiak saretik |
+| Windows RE | 3 abio huts edo `reagentc /boottore` | Windows-en berreskuratzea |
+
+| Tresna | SE-a | Adibidea |
+|---|---|---|
+| Disko-kudeaketa | Windows (grafikoa) | Bolumena txikitu, partizioa sortu |
+| `diskpart` | Windows (komandoa) | `select disk 1` → `clean` → `convert gpt` → `create partition primary` |
+| GParted | Linux / Clonezilla | Partizioen tamaina aldatu irudia berrezarri ondoren |
+| `lsblk` / `parted` | Linux (komandoa) | `lsblk -f`, `parted /dev/sdb mklabel gpt` |
 
 **Datacenter → Backup: bi lanak (asterokoa `local`-era eta egunerokoa `nas`-era):**
 
@@ -142,7 +200,9 @@ Biak GLPI-ko inbentarioan agertzen dira ekipo horietan.
 
 ## Laburpena
 
-- [x] CPD-aren eskakizunak eta SAI-a
+- [x] CPD-aren eskakizunak eta SAI-a (motak, AVR, itzaltze-ordena)
+- [x] Etxeko eta enpresako hardwarea, *hot-swap* gailuak
+- [x] Abio-sekuentziak eta partizio-tresnak
 - [x] Berreskuratze-irudiak (zerbitzariak, Proxmox vzdump)
 - [x] GLPI: ekipoak, taldeak, erabiltzaileak eta asteroko inbentarioa
 - [x] Lizentzien txostena
