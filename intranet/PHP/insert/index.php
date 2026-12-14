@@ -18,13 +18,17 @@ try {
     $raw = stripslashes($_POST['param']);
     $param = json_decode($raw);
 
-    $sql = "INSERT INTO iruzkinak (erabiltzaile_id, testua) VALUES (:erabiltzaile_id, :testua)";
+    // Datu-basearekin prozeduren bidez bakarrik
+    $sql = "CALL iruzkina_gehitu(:erabiltzaile_id, :testua)";
     $stmt = $pdo->prepare($sql);
     $stmt->bindParam(':erabiltzaile_id', $param->erabiltzaile_id, PDO::PARAM_INT);
     $stmt->bindParam(':testua', $param->testua);
     $stmt->execute();
+    $lerroa = $stmt->fetch();
+    $stmt->closeCursor();
 
-    $rowsAffected = $stmt->rowCount();
+    // Prozedurak "lerroak" zutabean itzultzen du gordetako errenkada kopurua
+    $rowsAffected = $lerroa ? (int) $lerroa['lerroak'] : 0;
 
     if ($rowsAffected > 0) {
         $returnValue = ['msg' => "Success: inserted $rowsAffected iruzkin(s)."];

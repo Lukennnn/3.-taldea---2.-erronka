@@ -18,14 +18,17 @@ try {
     $raw = stripslashes($_POST['param']);
     $param = json_decode($raw);
 
-    // Iruzkina bere egileak bakarrik ezaba dezake
-    $sql = "DELETE FROM iruzkinak WHERE id = :id AND erabiltzaile_id = :erabiltzaile_id";
+    // Iruzkina bere egileak bakarrik ezaba dezake (prozeduraren barruan egiaztatzen da)
+    $sql = "CALL iruzkina_ezabatu(:id, :erabiltzaile_id)";
     $stmt = $pdo->prepare($sql);
     $stmt->bindParam(':id', $param->id, PDO::PARAM_INT);
     $stmt->bindParam(':erabiltzaile_id', $param->erabiltzaile_id, PDO::PARAM_INT);
     $stmt->execute();
+    $lerroa = $stmt->fetch();
+    $stmt->closeCursor();
 
-    $rowsAffected = $stmt->rowCount();
+    // Prozedurak "lerroak" zutabean itzultzen du ezabatutako errenkada kopurua
+    $rowsAffected = $lerroa ? (int) $lerroa['lerroak'] : 0;
 
     if ($rowsAffected > 0) {
         $returnValue = ['msg' => "Success: deleted $rowsAffected iruzkin(s)."];

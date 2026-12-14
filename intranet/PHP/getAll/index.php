@@ -14,10 +14,13 @@ $options = [
 
 try {
     $pdo = new PDO($dsn, $user, $pass, $options);
-    $sql = "SELECT iruzkinak.id, iruzkinak.erabiltzaile_id, erabiltzaileak.izena, iruzkinak.testua FROM iruzkinak, erabiltzaileak WHERE iruzkinak.erabiltzaile_id = erabiltzaileak.id";
+
+    // Datu-basearekin prozeduren bidez bakarrik
+    $sql = "CALL iruzkinak_lortu()";
     $stmt = $pdo->prepare($sql);
     $stmt->execute();
     $datuak = $stmt->fetchAll();
+    $stmt->closeCursor();
 
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(['msg' => 'success','data' => $datuak], JSON_PRETTY_PRINT);
