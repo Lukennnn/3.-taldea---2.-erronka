@@ -32,8 +32,29 @@
 
 ## 2. Berreskuratze-irudiak
 
-<!-- Argazkia: irudiak sortu eta gordeta. -->
-![](irudiak/hw-02-irudiak.png)
+**Zerbitzariak:** Proxmox-ek makina osoaren irudia egiten du (**vzdump**, *snapshot* modua, makina gelditu gabe):
+
+| Lana | Noiz | Zer | Non | Gordetzea |
+|---|---|---|---|---|
+| Asterokoa | igandero 00:00 | 105 pfSense, 111 intraneta/GLPI/SFTP, 112 WordPress (DMZ) | `local` (proxmox nodoa) | azken 2ak |
+| Egunerokoa | egunero 02:00 | VM guztiak, baita 104 WServer (DC) eta 113 ENPRESA2-DC ere | `nas` (CIFS) | biltegiaren arabera |
+
+> NAS-a itzalita badago, eguneroko lanak huts egiten du (`could not activate storage 'nas'`). Horregatik zerbitzari nagusien kopia `local`-en ere gordetzen da.
+
+**Berreskuratu:** *Storage → local → Backups* → irudia aukeratu → **Restore**. Makina berdina edo ID berri bat sortzen da, eta ez da ezer instalatu behar.
+
+**Bezeroak:**
+- Bezero mota bakoitzerako (IT, bulegoa, tailerra, irisgarritasuna) **irudi bat** egiten da, ekipo bat prestatu ondoren (SE + softwarea + domeinua).
+- Irudia NAS-ean gordetzen da, Windows-en *Copia de seguridad (imagen del sistema)* edo Clonezilla bidez.
+- Ekipo bat hondatzean, irudia berrezartzen da eta minutu gutxitan lanean dago.
+
+**Datacenter → Backup: bi lanak (asterokoa `local`-era eta egunerokoa `nas`-era):**
+
+![](irudiak/hw-02a-backup-lanak.jpg)
+
+**`local` biltegiko irudiak (105, 111, 112), bi asteetakoak:**
+
+![](irudiak/hw-02b-irudiak.jpg)
 
 ---
 
@@ -122,7 +143,7 @@ Biak GLPI-ko inbentarioan agertzen dira ekipo horietan.
 ## Laburpena
 
 - [x] CPD-aren eskakizunak eta SAI-a
-- [ ] Berreskuratze-irudiak
+- [x] Berreskuratze-irudiak (zerbitzariak, Proxmox vzdump)
 - [x] GLPI: ekipoak, taldeak, erabiltzaileak eta asteroko inbentarioa
 - [x] Lizentzien txostena
 - [x] Lanpostuen egokitzapena

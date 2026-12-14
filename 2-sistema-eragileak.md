@@ -36,6 +36,15 @@ Saila bakoitzak bere karpeta du, herentzia kenduta eta bere taldearentzat bakarr
 Get-ADUser -Filter * -SearchBase 'OU=tuning,DC=3taldea,DC=lan' | ? SamAccountName -ne 'vpn-ldap' | Set-ADUser -ScriptPath mapatu.bat
 ```
 
+**GPO bidez ere bai:**
+- GPO-a: `Unitateak-mapatu`, `tuning` UOari lotuta.
+- Konfigurazioa: *User Configuration → Preferences → Drive Maps*, `L:` → `\\3taldea.lan\Partekatuak\Langileak` (ekintza *Update*, "Langileak" etiketarekin).
+- Lehentasuna: domeinu osoko `Mapeo` GPO zaharrak (1. erronka) baino lehentasun handiagoa du, UOari lotuta dagoelako.
+
+**`Unitateak-mapatu` GPO-a sortuta eta `tuning` UOari lotuta (`Get-GPOReport`):**
+
+![](irudiak/sea-16-gpo-unitatea.png)
+
 **Erabiltzailearen Propiedades → Perfil: saio-hasierako scripta `mapatu.bat`:**
 
 ![](irudiak/sea-09-mapatu.png)
@@ -207,6 +216,24 @@ Grant-SmbShareAccess -Name Langileak -AccountName ENPRESA2\G_Langileak -AccessRi
 
 ![](irudiak/sea-12-trust-jabea.jpg)
 
+### Taldekideen erabiltzaileak bi enpresetan (rol desberdinekin)
+
+| Erabiltzailea | 3taldea.lan (TungTunning) | enpresa2.lan (ENPRESA2) |
+|---|---|---|
+| `asier` | `OU=IT` · IT + **Admins. del dominio** (administratzailea) | `OU=Zuzendaritza` · G_Zuzendaritza + **Admins. del dominio** |
+| `luken` | `OU=TAILERRA` · TAILERRA | `OU=Zuzendaritza` · G_Zuzendaritza |
+| `enol` | `OU=ARRETA` · ARRETA | `OU=Langileak` · G_Langileak |
+
+**Baimenak rolaren arabera:**
+- Bakoitzak bere sailaren karpetan idazten du (`Langileak\IT`, `\TAILERRA`, `\ARRETA`, Modify).
+- ENPRESA2-n, `G_Langileak` eta `G_Zuzendaritza` taldeek `\\ENPRESA2-DC\Partekatua`-n idazten dute.
+- Administratzaileak (asier) bi domeinuak kudeatzen ditu.
+- `L:` unitatea automatikoki konektatzen da (`mapatu.bat` + GPO).
+
+**Bi domeinuetan sortuta, PCtik SSH bidez (enpresa2-koak konfiantzaren bidez, `-Server 192.168.71.252`):**
+
+![](irudiak/sea-15-erabiltzaileak.png)
+
 ---
 
 ## 7. Bekadunaren ikastaroa: AD komandoz, SSH bidez
@@ -254,6 +281,8 @@ Grant-SmbShareAccess -Name Langileak -AccountName ENPRESA2\G_Langileak -AccessRi
 - [x] DNS erregistroak
 - [x] Urruneko sarbidea (RDP, SSH)
 - [x] Konfiantza-harremana (3taldea.lan ↔ enpresa2.lan, baso-konfiantza bi norabidekoa)
+- [x] DFS-ko `L:` unitatea GPO bidez (`Unitateak-mapatu`)
+- [x] Taldekideen erabiltzaileak bi enpresetan, rol desberdinekin
 - [x] Bekadunaren ikastaroa: AD-ko erabiltzaileak, taldeak eta UOak SSH bidez
 
 ---
