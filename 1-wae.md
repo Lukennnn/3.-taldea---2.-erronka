@@ -1,7 +1,7 @@
 # Web Aplikazioak — TungTunning
 
 > **Enpresa:** TungTunning (tuning tailerra) · **Taldea:** 3. taldea · **Erronka:** 2.
-> **Edukia:** intraneta, login-a, iruzkinak, kanpo liburutegiak, WordPress-en babeskopiak eta GitHub.
+> **Edukia:** intraneta, login-a, iruzkinak, GLPI-ra sarbidea, WordPress-en babeskopiak eta GitHub.
 > **Araua:** egin, dokumentatu eta justifikatu; dokumentazioak benetako konfigurazioarekin bat etorri behar du.
 
 ---
@@ -32,7 +32,7 @@ Orri guztiek diseinu bera dute (goiburu beltza logoarekin, kolore laranja `#ff45
 
 ![](irudiak/wae-01-login.jpg)
 
-Garapena `intranet-garapena` adarrean egin da eta *pull request* batekin bateratu da `main`-era (ikus 6. atala, PR #33).
+Garapena `intranet-garapena` adarrean egin da eta *pull request* batekin bateratu da `main`-era (ikus 5. atala, PR #33).
 
 ---
 
@@ -61,8 +61,6 @@ PHP guztiek egitura bera dute: PDO, *prepared statements* (SQL injekziorik ez) e
 - Saioa hasitako edozein erabiltzailek iruzkin berria idatz dezake (`insert`).
 - **Ezabatu:** botoia norberaren iruzkinetan bakarrik agertzen da, eta zerbitzarian ere egiaztatzen da: `DELETE ... WHERE id = :id AND erabiltzaile_id = :erabiltzaile_id`.
 
-**Modu hobea:** orain `erabiltzaile_id` nabigatzailetik bidaltzen da, eta norbaitek alda lezake. Hobea litzateke PHP **saioa** (`session_start()`, `$_SESSION['id']`) login-ean gordetzea eta delete/insert-ek hortik hartzea; gainera *administratzaile* rol bat, edozein iruzkin ezabatu ahal izateko.
-
 > **Baimena:** `intranet_web` erabiltzaileak `DELETE` baimena du iruzkinen taulan bakarrik (`GRANT DELETE ON intranet_db.iruzkinak TO 'intranet_web'@'localhost'`).
 
 **Iruzkinen orria: norberaren iruzkinetan Ezabatu botoia:**
@@ -71,20 +69,7 @@ PHP guztiek egitura bera dute: PDO, *prepared statements* (SQL injekziorik ez) e
 
 ---
 
-## 4. Kanpo liburutegiak
-
-Intranetak **ez du kanpo liburutegirik** behar: jQuery kendu da eta `$.ajax`-en ordez nabigatzailearen **`fetch()`** funtzioa erabiltzen da (`eskaera()` funtzioa `js/app.js`-n). Egitura bera mantendu da (POST `param` JSON, PHP erantzuna JSON).
-
-```js
-fetch(url, { method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ param: JSON.stringify(paramData) }) })
-  .then(r => r.json()).then(funtzioa);
-```
-
----
-
-## 5. Segurtasun kopiak
+## 4. Segurtasun kopiak
 
 ### Intraneta
 
@@ -109,9 +94,19 @@ Egunero 22:00 (cron): datu-basea + web fitxategiak → `/srv/sftp/babeskopiak` (
 
 ![](irudiak/sz-07-updraftplus.png)
 
+**Kopia zerbitzari partekatuan:** UpdraftPlus-en 5 fitxategiak (db, plugins, themes, uploads, others) WServer-eko `Langileak\IT\WordPress-babeskopiak` karpetara kopiatu dira, SSH bidez (`scp`). DMZtik barne-sarera beste sarbiderik ez dago.
+
+![](irudiak/wae-08-babeskopia-wserver.jpg)
+
+**Berreskuratze proba:** kopiaren ondoren proba-sarrera bat sortu da, eta *Restore → Database* egin da. Berreskuratu ondoren proba-sarrera ez dago (0), beraz datu-basea kopiaren unera itzuli da.
+
+![](irudiak/wae-09-restore-ondo.jpg)
+
+![](irudiak/wae-10-restore-egiaztatu.jpg)
+
 ---
 
-## 6. GitHub
+## 5. GitHub
 
 - Biltegia: intraneta `intranet/` karpetan; garapena **`intranet-garapena`** adarrean, eta *Pull Request* bidez `main`-era.
 - Plangintza: **Projects → 2. erronka**, egoerekin (Todo / In progress / Done) eta egunero eguneratuta.
@@ -130,7 +125,7 @@ Egunero 22:00 (cron): datu-basea + web fitxategiak → `/srv/sftp/babeskopiak` (
 
 - [x] Intraneta: login-a, hasiera, GLPI, iruzkinak eta menua
 - [x] Iruzkinak irakurri, idatzi eta norberarenak ezabatu
-- [x] Kanpo liburutegien dependentzia kenduta + datuen ibilbidea
+- [x] GLPI-ra sarbidea intranetetik + datuen ibilbidea
 - [x] Babeskopiak (intraneta + WordPress, bi sistema)
 - [x] GitHub (adarra + Projects)
 - [ ] Pasahitzak hash-ekin (datu-baseko aldaketa, DBKS)
