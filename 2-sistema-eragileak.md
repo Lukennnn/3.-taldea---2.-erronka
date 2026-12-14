@@ -81,7 +81,7 @@ Get-ADGroup -Filter * -SearchBase 'OU=tuning,DC=3taldea,DC=lan' | ForEach-Object
 
 | Non | Noiz | Zer |
 |-----|------|-----|
-| VM 111 (intraneta) | egunero 22:00 | `intranet_db` + weba → `/srv/sftp/babeskopiak` |
+| VM 111 (intraneta) | egunero 22:00 | `intranet_db` (errutinak, triggerrak eta gertaerak barne) + weba → `/srv/sftp/babeskopiak` |
 | `proxmox` nodoa | egunero 22:00 | `/etc/pve` + sarea → `/root/babeskopiak` (`babeskopia.sh`) |
 | `proxmox` nodoa | 30 minuturo | `ceph health` → log-a (`ceph-egoera.sh`) |
 | VM 111 (intraneta) | egunero 03:00 | antirootkit: `chkrootkit` → `/var/log/antirootkit.log` (`antirootkit.sh`) |

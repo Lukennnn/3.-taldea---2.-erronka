@@ -18,14 +18,17 @@ try {
     $raw = stripslashes($_POST['param']);
     $param = json_decode($raw);
 
-    $sql = "SELECT id, izena FROM erabiltzaileak WHERE izena = :izena AND pasahitza = :pasahitza";
+    // Datu-basearekin prozeduren bidez bakarrik
+    $sql = "CALL erabiltzailea_egiaztatu(:izena, :pasahitza)";
     $stmt = $pdo->prepare($sql);
     $stmt->bindParam(':izena', $param->erabiltzailea);
     $stmt->bindParam(':pasahitza', $param->pasahitza);
     $stmt->execute();
     $datuak = $stmt->fetchAll();
+    $stmt->closeCursor();
 
-    $rowsAffected = $stmt->rowCount();
+    // CALL-ekin rowCount() ez da fidagarria: itzulitako errenkadak zenbatu
+    $rowsAffected = count($datuak);
 
     if ($rowsAffected > 0) {
         $returnValue = ['msg' => 'success', 'data' => $datuak];

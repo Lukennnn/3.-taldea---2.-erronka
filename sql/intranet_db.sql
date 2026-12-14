@@ -1,4 +1,4 @@
-﻿-- Intranetaren datu-basea (MySQL)
+-- Intranetaren datu-basea (MySQL)
 -- Datu-basearekin egiten den guztia prozeduren bidez egiten da.
 
 CREATE DATABASE IF NOT EXISTS intranet_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -35,10 +35,10 @@ END //
 
 CREATE PROCEDURE iruzkinak_lortu()
 BEGIN
-    SELECT i.testua, i.data, e.izena AS erabiltzailea
+    SELECT i.id, i.erabiltzaile_id, e.izena, i.testua, i.data
     FROM iruzkinak i
     JOIN erabiltzaileak e ON e.id = i.erabiltzaile_id
-    ORDER BY i.data DESC;
+    ORDER BY i.data DESC, i.id DESC;
 END //
 
 CREATE PROCEDURE iruzkina_gehitu(IN p_erabiltzaile_id INT, IN p_testua TEXT)
@@ -59,3 +59,6 @@ INSERT IGNORE INTO erabiltzaileak (izena, pasahitza) VALUES
 CREATE USER IF NOT EXISTS 'intranet_web'@'localhost' IDENTIFIED BY 'ALDATU_PASAHITZA';
 GRANT EXECUTE ON intranet_db.* TO 'intranet_web'@'localhost';
 FLUSH PRIVILEGES;
+
+-- Hurrengo urratsa: iruzkina_ezabatu prozedura, historikoa, triggerrak, funtzioak eta gertaerak
+--   sudo mysql < intranet_db_automatizazioa.sql
