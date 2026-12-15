@@ -96,10 +96,11 @@ Weba datu-basearekin **prozeduren bidez bakarrik** ibiltzen da (`CALL`). SQL guz
 
 ## 4. MongoDB (sentsoreak)
 
-VM 106 (`192.168.71.245`): MongoDB, Arduino sentsoreen datuetarako.
+VM 106 (`192.168.71.245`): MongoDB, Arduino sentsoreen datuetarako. Arduino UNO R4 WiFi-k WiFi bidez bidaltzen ditu tenperatura, hezetasuna, soinua eta mugimendua (ikus [Jasangarritasuna](8-jasangarritasuna.md#5-sentsoreen-monitorizazio-estazioa)).
 
-<!-- Argazkia: MongoDB Compass eta datuak. -->
-![](irudiak/db-04-mongodb.png)
+**Datuak bidaltzen dituen estazioa (Arduino UNO R4 WiFi eta sentsoreak):**
+
+![](irudiak/ira-03-sentsoreak.jpg)
 
 ---
 
