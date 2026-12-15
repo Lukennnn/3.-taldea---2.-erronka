@@ -31,12 +31,16 @@
 | Erabiltzailea | Nondik | Baimenak |
 |---|---|---|
 | `intranet_web` | localhost | Weba. `EXECUTE` bakarrik: prozedurak deitu besterik ezin du |
-| `admin_intranet` | `192.168.%.%` | `intranet_db` osoa + erabiltzaileak sortu |
+| `admin_intranet` | `192.168.1.%` (LAN bakarrik) | `intranet_db` osoa + erabiltzaileak sortu |
 | `IT-Tuning` | % | `intranet_db` osoa |
 | `Arreta-Tuning`, `Finantzak-Tuning`, `Tailer-Tuning` | % | Bistak bakarrik (`SELECT`) |
 | `glpi` | localhost | `glpi` datu-basea bakarrik |
 
 Bistek ez dute pasahitzik erakusten: `v_erabiltzaileak` (`id`, `izena`) eta `v_iruzkinak`.
+
+**Administratzailea sare lokaletik bakarrik:** `admin_intranet` lehen `192.168.%.%`-tik konekta zitekeen (kanpoko 192.168.71.x sarea barne). Orain `192.168.1.%` bakarrik (VM-en LAN-a). Bi bisten `DEFINER`-a zenez, lehenik bistak `root`-era aldatu ziren, gero erabiltzailea berrizendatu (`RENAME USER`, baimenak eta pasahitza mantenduz) eta azkenik bistak erabiltzaile berrira itzuli. Kanpotik DBeaver-ekin konektatzeko, SSH tunela VM 111-era.
+
+![admin_intranet LAN-ean bakarrik](irudiak/db-02c-admin-lan.png)
 
 ![Erabiltzaileak](irudiak/db-02-erabiltzaileak.png)
 
@@ -160,13 +164,10 @@ PHP fitxategiek klaseko patroia mantentzen dute (PDO, `prepare` / `bindParam` / 
 | Triggerrak (bat baino gehiago) | 3. eta 5. atalak: 7 trigger (historikoa + balidazioa) |
 | Ataza automatizatuak | 6. atala: 2 gertaera + `ataza_loga` |
 | Bistak | 2. atala: `v_erabiltzaileak`, `v_iruzkinak` |
-| Erabiltzaileak eta baimenak | 2. atala: pribilegio minimoa (`intranet_web` = `EXECUTE`) |
+| Erabiltzaileak eta baimenak | 2. atala: pribilegio minimoa (`intranet_web` = `EXECUTE`), administratzailea LAN-etik bakarrik |
 | Babeskopia (errutinak eta gertaerak barne) | 6. atala |
 | Aplikazioa prozeduren bidez | 7. atala |
 
-### Oharra: `admin_intranet`
-
-`admin_intranet` erabiltzailea `192.168.%.%`-tik konekta daiteke. Hau LAN-era (`192.168.1.%`) mugatzea komeni da. Ez da aldatu, bi bisten `DEFINER`-a delako (`v_erabiltzaileak`, `v_iruzkinak`): erabiltzailea berrizendatuz gero bistek ez lukete funtzionatuko. Aldatzeko, bistak berriro sortu behar dira definitzaile berriarekin.
 ---
 
 ## Laburpena
