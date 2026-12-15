@@ -46,22 +46,22 @@ Garapena `intranet-garapena` adarrean egin da eta *pull request* batekin baterat
 Nabigatzailea (index.html + app.js)
    │  fetch() POST  param = {"erabiltzailea","pasahitza"} (JSON)
    ▼
-PHP/login  ──► SELECT erabiltzaileak ──► {"msg":"success","data":[{id,izena}]}
-PHP/getAll ──► SELECT iruzkinak + erabiltzaileak ──► [{id,erabiltzaile_id,izena,testua}]
-PHP/insert ──► INSERT iruzkinak (erabiltzaile_id, testua)
-PHP/delete ──► DELETE iruzkinak WHERE id AND erabiltzaile_id
+PHP/login  ──► CALL erabiltzailea_egiaztatu(izena, pasahitza) ──► {"msg":"success","data":[{id,izena}]}
+PHP/getAll ──► CALL iruzkinak_lortu() ──► [{id,erabiltzaile_id,izena,testua,data}]
+PHP/insert ──► CALL iruzkina_gehitu(erabiltzaile_id, testua) ──► lerroak
+PHP/delete ──► CALL iruzkina_ezabatu(id, erabiltzaile_id) ──► lerroak
    │
    ▼
-MySQL intranet_db (localhost, erabiltzailea intranet_web)
+MySQL intranet_db (localhost, erabiltzailea intranet_web: EXECUTE bakarrik)
 ```
 
-PHP guztiek egitura bera dute: PDO, *prepared statements* (SQL injekziorik ez) eta JSON erantzuna (`msg` + `data`).
+PHP guztiek egitura bera dute: PDO, *prepared statements* (SQL injekziorik ez), **prozedura biltegiratuak** (`CALL`) eta JSON erantzuna (`msg` + `data`). Prozedurak: ikus [Datu-baseak](5-datu-baseak.md).
 
 **`js/app.js`: `eskaera()` funtzioak `fetch()` bidez bidaltzen dizkio datuak PHP-ri:**
 
 ![](irudiak/wae-12-vsc-app.png)
 
-**`PHP/login/index.php`: PDO konexioa eta erabiltzailearen egiaztapena:**
+**`PHP/login/index.php`: PDO konexioa eta `CALL erabiltzailea_egiaztatu(...)`:**
 
 ![](irudiak/wae-13-vsc-login.png)
 
@@ -69,17 +69,17 @@ PHP guztiek egitura bera dute: PDO, *prepared statements* (SQL injekziorik ez) e
 
 ## 3. Iruzkinak eta haien kudeaketa
 
-- Iruzkin guztiak datu-basetik irakurtzen dira, egilearen izenarekin (`getAll`, bi taulen JOIN-a).
-- Saioa hasitako edozein erabiltzailek iruzkin berria idatz dezake (`insert`).
-- **Ezabatu:** botoia norberaren iruzkinetan bakarrik agertzen da, eta zerbitzarian ere egiaztatzen da: `DELETE ... WHERE id = :id AND erabiltzaile_id = :erabiltzaile_id`.
+- Iruzkin guztiak datu-basetik irakurtzen dira, egilearen izenarekin (`getAll` → `iruzkinak_lortu()`, bi taulen JOIN-a prozeduraren barruan).
+- Saioa hasitako edozein erabiltzailek iruzkin berria idatz dezake (`insert` → `iruzkina_gehitu()`). Iruzkin hutsa edo 1000 karaktere baino luzeagoa trigger batek ukatzen du.
+- **Ezabatu:** botoia norberaren iruzkinetan bakarrik agertzen da, eta zerbitzarian ere egiaztatzen da: `iruzkina_ezabatu(id, erabiltzaile_id)` prozedurak `WHERE id = p_id AND erabiltzaile_id = p_erabiltzaile_id` erabiltzen du.
 
-> **Baimena:** `intranet_web` erabiltzaileak `DELETE` baimena du iruzkinen taulan bakarrik (`GRANT DELETE ON intranet_db.iruzkinak TO 'intranet_web'@'localhost'`).
+> **Baimena (pribilegio minimoa):** `intranet_web` erabiltzaileak `EXECUTE` baimena bakarrik du; ezin du tauletan zuzenean irakurri, idatzi edo ezabatu.
 
 **Iruzkinen orria: norberaren iruzkinetan Ezabatu botoia:**
 
 ![](irudiak/wae-02-iruzkinak.png)
 
-**`PHP/delete/index.php`: iruzkina bere egileak bakarrik ezaba dezake:**
+**`PHP/delete/index.php`: `CALL iruzkina_ezabatu(...)`, iruzkina bere egileak bakarrik ezaba dezake:**
 
 ![](irudiak/wae-14-vsc-delete.png)
 
@@ -144,7 +144,7 @@ Egunero 22:00 (cron): datu-basea + web fitxategiak → `/srv/sftp/babeskopiak` (
 - [x] GLPI-ra sarbidea intranetetik + datuen ibilbidea
 - [x] Babeskopiak (intraneta + WordPress, bi sistema)
 - [x] GitHub (adarra + Projects)
-- [ ] Pasahitzak hash-ekin (datu-baseko aldaketa, DBKS)
+- [x] Datu-basea prozeduren bidez bakarrik (`CALL`, `intranet_web` = `EXECUTE`)
 
 ---
 

@@ -133,7 +133,7 @@ echo "=== $(date) antirootkit amaitu ===" >> /var/log/antirootkit.log
 
 ## 4. DNS erregistroak
 
-Zona `3taldea.lan`: `pfsense`, `proxmox1`, `proxmox2`, `mail`, `glpi`, `wordpress`, `jitsi` (A) · `intranet`, `webmin` (CNAME → pfsense) · MX · birbidaltzailea `8.8.8.8` · zona berria `tungtuning.eus`.
+Zona `3taldea.lan`: `pfsense`, `proxmox1`, `proxmox2`, `mail`, `jitsi` (A) · `intranet`, `webmin`, `glpi`, `wordpress` (CNAME → pfsense, zerbitzu guztiak pfSense-ren NAT bidez argitaratuta daudelako) · MX · birbidaltzailea `8.8.8.8` · zona berria `tungtuning.eus`.
 
 **Zonako erregistroak eta proba `nslookup intranet.3taldea.lan`:**
 
@@ -171,6 +171,28 @@ dsa.msc
 Kontsolak `3taldea.lan` domeinua kudeatzen du bezerotik: UOak, erabiltzaileak eta taldeak ikusten dira.
 
 ![](irudiak/sea-18-rsat-bezeroa.jpg)
+
+### Urruneko mahaigaina enpresa batetik bestera
+
+Konfiantza-harremanari esker (ikus 6. atala), enpresa bateko langileak besteko zerbitzarira konekta daitezke RDP bidez, baimena duten taldeetakoak badira bakarrik:
+
+| Norantza | Nork | Nora | Nola baimenduta |
+|---|---|---|---|
+| 3taldea → enpresa2 | `3TALDEA\IT` taldea | `ENPRESA2-DC` (192.168.71.252) | `ENPRESA2-DC`-ko "Usuarios de escritorio remoto" taldean |
+| enpresa2 → 3taldea | `ENPRESA2\G_Zuzendaritza` taldea | WServer (192.168.71.251) | WServer-eko "Usuarios de escritorio remoto" taldean |
+
+- Bi zerbitzarietan: RDP gaituta, NLA aktibatuta eta suebakiko "Escritorio remoto" arau-taldea gaituta.
+- Domeinu-kontrolatzaileetan, *Default Domain Controllers Policy*-n "Permitir inicio de sesión a través de Servicios de Escritorio remoto" eskubidea: `Administradores` + `Usuarios de escritorio remoto`.
+
+**Justifikazioa:** baimena taldeei ematen zaie, ez erabiltzaile bakoitzari; IT-ko teknikariek enpresa berriko zerbitzaria kudea dezakete eta zuzendaritzak 3taldea-ko zerbitzarira sar daiteke, baina gainerako langileek ez.
+
+**Proba: `3taldea\asier` (IT) `ENPRESA2-DC`-n saioa hasita (`whoami /groups` → `3TALDEA\IT`):**
+
+![](irudiak/sea-19-rdp-3taldea-enpresa2.jpg)
+
+**Proba: `enpresa2\luken` (zuzendaritza) WServer-en saioa hasita (`whoami /groups` → `ENPRESA2\G_Zuzendaritza`):**
+
+![](irudiak/sea-20-rdp-enpresa2-3taldea.jpg)
 
 ---
 

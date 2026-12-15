@@ -18,6 +18,20 @@ pfSense-k hiru sare banatzen ditu:
 
 ![](irudiak/sare-eskema.png)
 
+### DHCP (Windows Server, VM 104)
+
+LAN-eko DHCPa domeinuko zerbitzariak ematen du (pfSense-ren DHCPa LAN-en desgaituta dago, bi zerbitzari ez izateko).
+
+| Aukera | Balioa |
+|---|---|
+| Esparrua | `3Taldea` 192.168.1.0/24, tartea .3 – .50 (baimenduta AD-n) |
+| Bazterketa | 192.168.1.22 (VM 111-ren IP finkoa) |
+| 003 Router | 192.168.1.1 (pfSense) |
+| 006 DNS | 192.168.1.2 (WServer) |
+| 015 Domeinua | `3taldea.lan` |
+
+**Justifikazioa:** bezeroek DNS gisa domeinuko zerbitzaria jasotzen dute, domeinura sartu eta izenak ebazteko. Zerbitzariek IP finkoa dute eta tartetik kanpo edo baztertuta daude, gatazkarik ez izateko.
+
 ---
 
 ## 2. Web zerbitzariak
@@ -54,7 +68,18 @@ Sarbide segurua: **HTTPS** (HTTP → HTTPS birbideratuta).
 
 ## 3. Fitxategien transferentzia (SFTP)
 
-- OpenSSH, `sftp` taldea, chroot `/srv/sftp`.
+- OpenSSH, `sftp` taldea, chroot `/srv/sftp` (`/srv/sftp` bera `root:root 755`, chroot-ak hala eskatzen du).
+- `sshd_config`-aren amaieran:
+
+```
+Match Group sftp
+    ChrootDirectory /srv/sftp
+    ForceCommand internal-sftp
+    AllowTcpForwarding no
+    X11Forwarding no
+```
+
+  `sftp` taldekoek ez dute shell-ik eta ezin dute `/srv/sftp`-tik kanpo ezer ikusi; administratzailea (`admin3taldea`) ez dago taldean, beraz SSH normala du. Egiaztapena: `sshd -T -C user=luken,...` → `chrootdirectory /srv/sftp`, `forcecommand internal-sftp`.
 - Karpetak: `softwarea`, `gidak`, `babeskopiak` (jabea `root:sftp`, baimenak `2775`: taldeak idatz dezake, fitxategi berriek taldea heredatzen dute).
 - Erabiltzaileak: luken, enol, asier (`sftp` taldean).
 
@@ -71,7 +96,9 @@ Softwarea eta gidak jaisteko, **irakurtzeko bakarrik**:
 | `anonymous_enable` / `write_enable` | YES / NO |
 | Karpeta | `/srv/ftp/pub` |
 | Mugak | 100 KB/s, 10 bezero, 2 IP bakoitzeko |
-| Pasiboa | 40000-40010 (pfSense NAT) |
+| Pasiboa | 40000-40010 (`pasv_address=192.168.71.240`, pfSense NAT 40000-40010 → 192.168.1.22) |
+
+Proba kanpotik: `curl --ftp-pasv ftp://192.168.71.240/pub/` → `IRAKURRI.txt` zerrendatzen da (modu aktiboan eta pasiboan); igotzeko saiakera ukatuta.
 
 **vsftpd martxan (21) eta `pub/` karpeta:**
 
@@ -83,7 +110,7 @@ Softwarea eta gidak jaisteko, **irakurtzeko bakarrik**:
 
 ## 4. DNS (izenez sartzeko)
 
-`intranet.3taldea.lan`, `glpi.3taldea.lan`, `webmin.3taldea.lan` → pfSense. Ikus *Sistema Eragileak*.
+`intranet.3taldea.lan`, `glpi.3taldea.lan`, `webmin.3taldea.lan`, `wordpress.3taldea.lan` → CNAME `pfsense.3taldea.lan` (192.168.71.240). Ikus *Sistema Eragileak*.
 
 **`3taldea.lan` zonako erregistroak eta proba: `nslookup intranet.3taldea.lan` → pfSense (192.168.71.240):**
 
@@ -96,8 +123,8 @@ Softwarea eta gidak jaisteko, **irakurtzeko bakarrik**:
 - [x] DHCP eta sareak suebakiarekin banatuta
 - [x] Intraneta LAN-en (HTTPS)
 - [x] WordPress DMZ-ra migratu (+ UpdraftPlus)
-- [x] SFTP taldeekin
-- [x] FTP anonimoa (mugekin)
+- [x] SFTP taldeekin (chroot `/srv/sftp`)
+- [x] FTP anonimoa (mugekin, aktiboa eta pasiboa)
 - [x] DNS erregistroak
 
 ---
