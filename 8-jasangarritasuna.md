@@ -92,7 +92,7 @@ Azpiegitura informatikoaren aztarna osagaika kalkulatu da:
 | LCD 16x2 pantaila | Datuak tailerrean erakutsi | — |
 | Haizagailua | Aireztapena 25 °C-tik gora | — |
 
-Lau datu jasotzen dira (tenperatura, hezetasuna, soinua eta mugimendua), eta WiFi bidez **MongoDB**-ra bidaltzen dira (VM 106, `192.168.71.245`).
+Lau datu jasotzen dira (tenperatura, hezetasuna, soinua eta mugimendua), eta WiFi bidez **MongoDB**-ra bidaltzen dira (VM 106, `192.168.71.245`). Zerbitzari aldeko programak (datuak jaso eta DBan gordetzen dituena) eta Arduino-ko kodeak [`sentsoreak/`](sentsoreak/) karpetan daude (ikus [sentsoreak/README](sentsoreak/README.md)).
 
 **Justifikazioa:** UNO R4 WiFi-k WiFi integratua du (ez da modulu gehigarririk behar) eta Arduino-ren liburutegi eta sentsoreekin bateragarria da. Protoboard-ean muntatzeak osagaiak berrerabiltzeko aukera ematen du (3. atala).
 

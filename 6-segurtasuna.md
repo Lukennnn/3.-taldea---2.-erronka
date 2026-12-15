@@ -1,7 +1,7 @@
 # Segurtasuna — TungTunning
 
 > **Enpresa:** TungTunning (tuning tailerra) · **Taldea:** 3. taldea · **Erronka:** 2.
-> **Edukia:** sare diseinua, pfSense, DMZ, VPNa, kontuen segurtasuna, honeypot-a eta IDS.
+> **Edukia:** sare diseinua, pfSense, DMZ, VPNa, kontuen segurtasuna, honeypot-a, IDS eta ahultasun-auditoria/pentest-a.
 > **Araua:** egin, dokumentatu eta justifikatu; dokumentazioak benetako konfigurazioarekin bat etorri behar du.
 
 ---
@@ -140,6 +140,71 @@ alert tcp any any -> 192.168.20.22 [22,2222] (msg:"HONEYPOT: SSH saiakera honeyp
 
 ---
 
+## 7. Ahultasun-auditoria eta pentest-a (HACK)
+
+Honeypot-a (makina zaurgarria) eta enpresako zerbitzariak auditatu ditugu, **kutxa zuriko** ikuspegitik (sareko ezagutza osoarekin). LAN-eko ekipo bat erabili dugu lan-estazio gisa (`192.168.1.22`), klaseko tresnekin: **nmap** (informazio bilketa) eta **hydra** (ustiapena).
+
+### Fase 1 — Helburuak eta mugak
+
+| Elementua | Zehaztapena |
+|---|---|
+| Helburua | Honeypot-aren eta zerbitzarien ahultasunak aurkitu eta sailkatu, eta erasoak defendatzeko neurriak proposatu |
+| Esparrua (scope) | Honeypot-a (`192.168.20.22`, DMZ) eta LAN zerbitzariak: pfSense (`192.168.1.1`), WServer (`192.168.1.2`), intraneta (`192.168.1.22`) |
+| Mugak | Ekoizpen-zerbitzariak ez dira eraso-probaz hondatu behar; ustiapen-probak honeypot-ean soilik egin dira (horretarako prestatua) |
+| Mota | Kutxa zuria (white box): sistemen ezagutza osoa dugu |
+
+### Fase 2 — Informazio bilketa (nmap)
+
+Ataka guztiak eta zerbitzuen bertsioak eskaneatu ditugu (`nmap -sS -sV -p-`), eta autentifikazio-metodoak NSE scriptekin.
+
+**Honeypot-a (`192.168.20.22`):** bi SSH zerbitzu ditu — `22` ataka Ubuntu-ren kudeaketa erreala da, eta `2222` ataka **Debian SSH faltsu bat** (amua, erasotzailea erakartzeko). Biek **pasahitza bidezko sarbidea** onartzen dute.
+
+![](irudiak/seg-12-nmap-honeypot.png)
+
+**Enpresako zerbitzariak (LAN):**
+
+| Zerbitzaria | Ataka irekiak (nmap) |
+|---|---|
+| pfSense `192.168.1.1` | 53 (DNS Unbound), 80 (web kudeaketa) |
+| WServer `192.168.1.2` | 22 (SSH), 53 (DNS), 135/139/445 (SMB), 3389 (RDP) |
+| Intraneta `192.168.1.22` | 21 (FTP vsftpd), 22 (SSH), 80/443 (Apache), 3306 (MySQL 8.4) |
+
+### Fase 3 — Larritasunaren araberako analisia eta sailkapena
+
+| Ahultasuna | Non | Larritasuna | Arrisku-azalpena |
+|---|---|---|---|
+| SSH pasahitzez + kredentzial ahulak | Honeypot `2222` | **Altua** | Indar-gordinarekin sartu daiteke (`root:admin`) |
+| Debian SSH bertsio zaharra (9.2) | Honeypot `2222` | Ertaina | Bertsio zaharrak ahultasun ezagunak izan ditzake |
+| SMB agerian (445) + RDP (3389) | WServer | Ertaina | Zerbitzu arriskutsuak; LAN barruan baino ez egon behar |
+| MySQL agerian (3306) | Intraneta | Ertaina | DBra sare osotik iristen da; LAN-era mugatu behar |
+| FTP (21, zifratu gabe) | Intraneta | Baxua | FTP anonimoa; kredentzialik gabeko edukia soilik |
+
+### Pentest-a: ustiapena, post-ustiapena eta defentsa
+
+**Ustiapena (exploitation).** `hydra`-rekin SSH indar-gordineko erasoa egin dugu honeypot-aren `2222` atakan, erabiltzaile eta pasahitz-zerrenda txiki batekin. Emaitza: **kredentzial baliodun bat aurkitu da (`root:admin`)** — sarbidea lortu da. Alderantziz, kudeaketako SSH errealean (`22`) eraso berak **ez du funtzionatu** (0 pasahitz baliodun): pasahitz sendoa du.
+
+![](irudiak/seg-13-hydra-lan.png)
+
+Egindako probak (gutxienez 3, bat arrakastatsua):
+
+| # | Proba | Tresna | Emaitza |
+|---|---|---|---|
+| 1 | Autentifikazio-metodoen azterketa | nmap NSE | Pasahitza gaituta (ahultasuna berretsita) |
+| 2 | SSH indar-gordina honeypot `2222` | hydra | ✅ **Arrakasta** (`root:admin`) |
+| 3 | SSH indar-gordina kudeaketa `22` | hydra | ❌ Huts (pasahitz sendoa) |
+
+**Post-ustiapena.** Behin honeypot-ean sartuta, erasotzaileak makina kontrolpean hartuko luke; baina honeypot-a **isolatuta dago**: ezin du DMZ-tik irten (ez Internetera, ez LAN-era; ikus 5. atala), beraz ezin du erasoa sarean hedatu, eta Suricata IDS-ak saiakera guztiak erregistratu ditu (ikus 6. atala, erasotzailearen IParekin).
+
+**Defentsa-neurriak (proposamena):**
+
+- SSH-n **pasahitza desgaitu** eta **gako publikoa (SSH key)** bakarrik erabili; `root`-en saio-hasiera debekatu (`PermitRootLogin no`).
+- **Fail2ban** instalatu, indar-gordineko saiakerak IPz blokeatzeko.
+- Zerbitzu arriskutsuak (SMB, RDP, MySQL) **LAN-era mugatu** suebakian, eta kanpora inoiz ez atera.
+- Softwarea **eguneratuta** eduki (SSH eta zerbitzuen bertsio berriak).
+- IDS-a (Suricata) martxan mantendu, erasoak garaiz detektatzeko.
+
+---
+
 ## Laburpena
 
 - [x] Sare diseinu egokia
@@ -149,6 +214,7 @@ alert tcp any any -> 192.168.20.22 [22,2222] (msg:"HONEYPOT: SSH saiakera honeyp
 - [x] Kontuak blokeatzeko politika (5 saiakera / 15 min)
 - [x] Honeypot-a DMZ-n: kanpora irten ezin, LAN-etik atzigarri
 - [x] IDS (Suricata) martxan WAN-en eta DMZ-n; honeypot-aren erasoak detektatuta (erasotzailearen IPa)
+- [x] Ahultasun-auditoria 3 fasetan (nmap) eta pentest-a honeypot-ean (hydra: `root:admin`) + defentsa-neurriak
 
 ---
 
