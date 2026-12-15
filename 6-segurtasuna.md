@@ -1,7 +1,7 @@
 # Segurtasuna — TungTunning
 
 > **Enpresa:** TungTunning (tuning tailerra) · **Taldea:** 3. taldea · **Erronka:** 2.
-> **Edukia:** sare diseinua, pfSense, DMZ, VPNa eta IDS.
+> **Edukia:** sare diseinua, pfSense, DMZ, VPNa, kontuen segurtasuna, honeypot-a eta IDS.
 > **Araua:** egin, dokumentatu eta justifikatu; dokumentazioak benetako konfigurazioarekin bat etorri behar du.
 
 ---
@@ -71,7 +71,29 @@
 
 ---
 
-## 5. IDS (Suricata)
+## 5. Honeypot-a (makina zaurgarria)
+
+| Zer | Balioa |
+|---|---|
+| Makina | VM 102 `honeypot` (Ubuntu 26.04, Docker) |
+| Sarea | DMZ (`vmbr2`), IPa `192.168.20.22` |
+| Zerbitzu irekiak | 22, 2222 (SSH faltsua, "OpenSSH Debian" iragartzen du), 23, 80, 443, 3306, 3389 (zerbitzu faltsuak, erasotzailea erakartzeko) |
+| Kanpora irten | **EZ**: pfSense-ko DMZ arau batek honeypot-etik irteten den guztia blokeatzen du (Internet, LAN eta suebakia), eta log-ean gordetzen du |
+| LAN-etik sartu | **BAI**: LAN-eko "Default allow LAN to any" arauari esker (proba: `ping 192.168.20.22` LAN-etik → 3/3 erantzun; 22 eta 2222 atakak irekita) |
+
+**Justifikazioa:** honeypot-a erasotzaileak erakartzeko makina zaurgarria da. Norbaitek hura hartzen badu, ezin du handik beste inora jo (ez Internetera, ez LAN-era). Horregatik bere araua DMZ-ko beste guztien **gainean** dago (pfSense-k goitik behera aplikatzen ditu arauak, eta lehenengoak balio du). LAN-etik, berriz, sar daiteke, auditoria eta frogak egiteko.
+
+**Firewall → Rules → DMZ: honeypot-aren blokeo-araua lehenengoa:**
+
+![](irudiak/seg-08-honeypot-arauak.png)
+
+**Proba: honeypot-a Internetera irten nahian (NTP, 123/UDP) eta pfSense-k blokeatuta (Status → System Logs → Firewall):**
+
+![](irudiak/seg-09-honeypot-blokeatuta.png)
+
+---
+
+## 6. IDS (Suricata)
 
 pfSense-n **Suricata** (IDS) WAN interfazean (`em0`), **ET Open** arauekin (scan, exploit, dos, web_server…). Arauak egunero eguneratzen dira. IDS moduan dago (alertak), ez du trafikoa blokeatzen.
 
@@ -83,6 +105,39 @@ pfSense-n **Suricata** (IDS) WAN interfazean (`em0`), **ET Open** arauekin (scan
 
 ![](irudiak/seg-05-suricata.jpg)
 
+### IDS-a DMZ-n: honeypot-aren erasoak nondik datozen
+
+Honeypot-ak erasoa erakartzen du; IDS-ak **nork eta nondik** erasotzen duen erregistratzen du. Horretarako Suricata bigarren interfaze batean gehitu da:
+
+| Interfazea | Zer zaintzen du | Arauak |
+|---|---|---|
+| WAN (`em0`) | Kanpoko mehatxuak | ET Open: attack_response, dos, exploit, scan, web_server |
+| DMZ (`em2`) | Barneko mehatxuak eta honeypot-a | ET Open (berdinak) + **arau propioak** (`custom.rules`) |
+
+**Arau propioak (Services → Suricata → DMZ → Rules → `custom.rules`):** honeypot-a ez da ezertarako erabiltzen, beraz hara doan konexio oro susmagarria da.
+
+```
+alert tcp any any -> 192.168.20.22 any (msg:"HONEYPOT: TCP konexioa honeypot-era"; flags:S; classtype:attempted-recon; sid:9000001; rev:1;)
+alert icmp any any -> 192.168.20.22 any (msg:"HONEYPOT: ping honeypot-era"; itype:8; classtype:attempted-recon; sid:9000002; rev:1;)
+alert tcp any any -> 192.168.20.22 [22,2222] (msg:"HONEYPOT: SSH saiakera honeypot-era"; flow:to_server,established; content:"SSH-"; depth:4; classtype:attempted-admin; sid:9000003; rev:1;)
+```
+
+| Araua | Zer detektatzen du |
+|---|---|
+| `9000001` | Edozein ataka ireki nahi (SYN): ataka-eskaneatzea |
+| `9000002` | Ping-a (makina bizirik dagoen begiratzea) |
+| `9000003` | SSH saio-hasiera saiakera (22 eta 2222; 2222-k Debian SSH faltsu bat erakusten du) |
+
+**Suricata martxan bi interfazeetan (WAN eta DMZ):**
+
+![](irudiak/seg-11-suricata-wan-dmz.png)
+
+**Proba (eraso simulazioa):** LAN-eko ekipo batetik (WServer, `192.168.1.2`) honeypot-a eskaneatu zen: ping-a, 21, 22, 23, 80, 443, 2222, 3306 eta 3389 atakak eta hiru SSH saiakera 2222-ra. Honeypot-ak zerbitzu faltsuekin erantzun zuen, eta Suricata-k **21 alerta** sortu zituen. Alerta bakoitzean ikusten da erasotzailearen IPa (`192.168.1.2`), ataka eta eraso mota:
+
+![](irudiak/seg-10-ids-honeypot-alertak.png)
+
+**Justifikazioa:** honeypot-ak erasoa bere gain hartzen du (ezin du inora irten, ikus 5. atala) eta IDS-ak erasotzailea identifikatzen du. Horrela badakigu sareko zein ekipo dagoen arriskuan edo erasoka ari den. IDS moduan dago (alertak bakarrik), benetako trafikoa ez blokeatzeko.
+
 ---
 
 ## Laburpena
@@ -92,7 +147,8 @@ pfSense-n **Suricata** (IDS) WAN interfazean (`em0`), **ET Open** arauekin (scan
 - [x] WAN-en "dena baimendu" araurik ez; kudeaketa HTTPS-z
 - [x] Telelanerako VPNa
 - [x] Kontuak blokeatzeko politika (5 saiakera / 15 min)
-- [x] IDS (Suricata) martxan
+- [x] Honeypot-a DMZ-n: kanpora irten ezin, LAN-etik atzigarri
+- [x] IDS (Suricata) martxan WAN-en eta DMZ-n; honeypot-aren erasoak detektatuta (erasotzailearen IPa)
 
 ---
 

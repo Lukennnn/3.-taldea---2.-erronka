@@ -38,6 +38,35 @@
 
 Bistek ez dute pasahitzik erakusten: `v_erabiltzaileak` (`id`, `izena`) eta `v_iruzkinak`.
 
+**Bisten konfigurazioa (`information_schema.VIEWS`):**
+
+| Bista | Zutabeak | Jatorria | `DEFINER` / segurtasuna | Nork erabiltzen du |
+|---|---|---|---|---|
+| `v_erabiltzaileak` | `id`, `izena` | `erabiltzaileak` (`pasahitza` kanpoan) | `admin_intranet@192.168.1.%` · `SQL SECURITY DEFINER` | Arreta, Finantzak, Tailer (`SELECT`) |
+| `v_iruzkinak` | `id`, `erabiltzaile_id`, `testua`, `data` | `iruzkinak` | `admin_intranet@192.168.1.%` · `SQL SECURITY DEFINER` | Arreta, Finantzak, Tailer (`SELECT`) |
+
+```sql
+CREATE VIEW v_erabiltzaileak AS SELECT id, izena FROM erabiltzaileak;
+CREATE VIEW v_iruzkinak AS SELECT id, erabiltzaile_id, testua, data FROM iruzkinak;
+GRANT SELECT ON intranet_db.v_erabiltzaileak TO 'Arreta-Tuning'@'%';
+GRANT SELECT ON intranet_db.v_iruzkinak      TO 'Arreta-Tuning'@'%';
+-- berdin Finantzak-Tuning eta Tailer-Tuning
+```
+
+`SQL SECURITY DEFINER` denez, bista sortzailearen baimenekin exekutatzen da: sail-erabiltzaileek bistak irakur ditzakete, baina **ez dute taula bakar baten gaineko baimenik** (ezin dute `erabiltzaileak.pasahitza` ikusi, ezta ezer aldatu ere).
+
+**Baimenak erabiltzaile bakoitzeko (`SHOW GRANTS`):**
+
+| Erabiltzailea (saila) | `SHOW GRANTS` |
+|---|---|
+| `intranet_web@localhost` | `EXECUTE ON intranet_db.*` |
+| `admin_intranet@192.168.1.%` | `ALL ON intranet_db.*`, `CREATE USER`, `ROLE_ADMIN`, `SELECT ON mysql.*` |
+| `IT-Tuning@%` | `ALL ON intranet_db.* WITH GRANT OPTION` |
+| `Arreta-Tuning@%`, `Finantzak-Tuning@%`, `Tailer-Tuning@%` | `SELECT` bi bistetan bakarrik |
+| `glpi@localhost` | `ALL ON glpi.*` |
+
+**Justifikazioa:** sail bakoitzak behar duena bakarrik du (pribilegio minimoa). Weba eta GLPI `localhost`-etik bakarrik konekta daitezke, eta administratzailea LAN-etik bakarrik.
+
 **Administratzailea sare lokaletik bakarrik:** `admin_intranet` lehen `192.168.%.%`-tik konekta zitekeen (kanpoko 192.168.71.x sarea barne). Orain `192.168.1.%` bakarrik (VM-en LAN-a). Bi bisten `DEFINER`-a zenez, lehenik bistak `root`-era aldatu ziren, gero erabiltzailea berrizendatu (`RENAME USER`, baimenak eta pasahitza mantenduz) eta azkenik bistak erabiltzaile berrira itzuli. Kanpotik DBeaver-ekin konektatzeko, SSH tunela VM 111-era.
 
 ![admin_intranet LAN-ean bakarrik](irudiak/db-02c-admin-lan.png)
