@@ -15,12 +15,12 @@
 
 | Taula | Zertarako |
 |---|---|
-| `erabiltzaileak` | Intraneteko erabiltzaileak (`id`, `izena`, `pasahitza`) |
+| `erabiltzaileak` | Intraneteko erabiltzaileak (`id`, `izena`, `pasahitza` hash-ekin, `gatza`) |
 | `iruzkinak` | Iruzkinak (`id`, `erabiltzaile_id`, `testua`, `data`) |
 | `historikoa` | Aldaketa guztien historikoa (triggerrek betetzen dute) |
 | `ataza_loga` | Ataza automatikoen loga (noiz, emaitza, mezua) |
 | `eguneko_estatistikak` | Eguneko laburpena (gertaera batek betetzen du) |
-| `v_erabiltzaileak`, `v_iruzkinak` | Bistak (pasahitzik gabe) |
+| `v_erabiltzaileak`, `v_iruzkinak` | Bistak (pasahitzik gabe), sailentzat |
 
 ![MySQL zerbitzaria eta taulak](irudiak/db-01-mysql.png)
 
@@ -28,54 +28,103 @@
 
 ## 2. Erabiltzaileak, rolak eta bistak
 
-| Erabiltzailea | Nondik | Baimenak |
+SQL osoa: [`sql/intranet_db_erabiltzaileak.sql`](sql/intranet_db_erabiltzaileak.sql) (bistak, rolak, erabiltzaileak eta baimenak).
+
+**Diseinua (pribilegio minimoa):**
+
+- Weba (`intranet_web`): prozedurak bakarrik (`EXECUTE`).
+- Sailetako langileak: **bistak** bakarrik irakurri, ez taulak (punto de control: *"Selectik ez, bistak erabili"*).
+- Baimenak **roletan** daude (pribilegio-taldeak); erabiltzaileek rola jasotzen dute.
+- Administratzailea **sare lokaletik bakarrik**, ez kanpotik.
+
+### 2.1. Rolak (pribilegio-taldeak)
+
+| Rola | Baimenak | Nori emanda |
 |---|---|---|
-| `intranet_web` | localhost | Weba. `EXECUTE` bakarrik: prozedurak deitu besterik ezin du |
-| `admin_intranet` | `192.168.1.%` (LAN bakarrik) | `intranet_db` osoa + erabiltzaileak sortu |
-| `IT-Tuning` | % | `intranet_db` osoa |
-| `Arreta-Tuning`, `Finantzak-Tuning`, `Tailer-Tuning` | % | Bistak bakarrik (`SELECT`) |
-| `glpi` | localhost | `glpi` datu-basea bakarrik |
+| `rola_irakurlea` | `SELECT` `v_erabiltzaileak` eta `v_iruzkinak` bistetan | `Arreta-Tuning`, `Finantzak-Tuning`, `Tailer-Tuning` |
+| `rola_admin` | `ALL ON intranet_db.* WITH GRANT OPTION` | `IT-Tuning` |
 
-Bistek ez dute pasahitzik erakusten: `v_erabiltzaileak` (`id`, `izena`) eta `v_iruzkinak`.
+```sql
+CREATE ROLE 'rola_irakurlea', 'rola_admin';
+GRANT SELECT ON intranet_db.v_erabiltzaileak TO 'rola_irakurlea';
+GRANT SELECT ON intranet_db.v_iruzkinak      TO 'rola_irakurlea';
+GRANT ALL PRIVILEGES ON intranet_db.* TO 'rola_admin' WITH GRANT OPTION;
 
-**Bisten konfigurazioa (`information_schema.VIEWS`):**
+GRANT 'rola_irakurlea' TO 'Arreta-Tuning'@'%', 'Finantzak-Tuning'@'%', 'Tailer-Tuning'@'%';
+GRANT 'rola_admin'     TO 'IT-Tuning'@'%';
+SET DEFAULT ROLE ALL TO 'Arreta-Tuning'@'%', 'Finantzak-Tuning'@'%', 'Tailer-Tuning'@'%', 'IT-Tuning'@'%';
+
+-- Lehen zuzenean emandako baimenak kendu (orain roletik datoz)
+REVOKE SELECT ON intranet_db.v_erabiltzaileak FROM 'Arreta-Tuning'@'%', ...;
+REVOKE ALL PRIVILEGES, GRANT OPTION ON intranet_db.* FROM 'IT-Tuning'@'%';
+```
+
+**Justifikazioa:** sail berri bat edo langile berri bat gehitzean, rola ematea nahikoa da (`GRANT rola_irakurlea TO ...`). Sailek ikusi behar dutena aldatzen bada, rola bakarrik aldatzen da eta guztiei aplikatzen zaie. Aldaketa egin aurretik eta ondoren erabiltzaile bakoitzaren benetako baimenak konparatu ziren (`SHOW GRANTS ... USING`): **berdinak** dira, beraz inork ez du ezer galdu edo irabazi.
+
+**Prozesua:** lehenik babeskopiak (datu-basea eta baimenak), gero rolak, eta erabiltzaile bakoitzaren baimenak lehengoekin konparatu. Berdinak ez balira, script-ak lehengo baimenak berriz emango zituzkeen eta geratu. Ondoren pasahitzak hashatu eta weba probatu:
+
+![Prozesua urratsez urrats](irudiak/db-02h-prozesua.png)
+
+![Rolak eta haien baimenak](irudiak/db-02d-rolak.png)
+
+### 2.2. Erabiltzaileak eta baimenak
+
+| Erabiltzailea | Nondik | Baimenak | Eginkizuna |
+|---|---|---|---|
+| `intranet_web` | `localhost` | `EXECUTE ON intranet_db.*` | Intranetaren PHP-a: prozedurak deitu bakarrik |
+| `admin_intranet` | `192.168.1.%` (LAN bakarrik) | `ALL ON intranet_db.*`, `CREATE USER`, `ROLE_ADMIN`, `SELECT ON mysql.*` | Datu-basearen administratzailea (DBA) |
+| `IT-Tuning` | `%` | `rola_admin` | IT saila: datu-basea kudeatu |
+| `Arreta-Tuning`, `Finantzak-Tuning`, `Tailer-Tuning` | `%` | `rola_irakurlea` | Sailak: erabiltzaileak eta iruzkinak kontsultatu (bistak) |
+| `glpi` | `localhost` | `ALL ON glpi.*` | GLPI aplikazioa (beste datu-basea) |
+
+Sailetako kontuak `%` dira (LAN-eko edozein ekipotik), baina MySQL-ren ataka (3306) ez dago kanpotik irekita (ikus 2.4).
+
+![Erabiltzaileak](irudiak/db-02-erabiltzaileak.png)
+
+**`intranet_web`: `EXECUTE` bakarrik.** Weba prozeduren bidez bakarrik ibiltzen denez, taulen gaineko baimen zuzenak kendu zaizkio (`REVOKE SELECT, INSERT` eta `REVOKE DELETE`). Prozedurak `SQL SECURITY DEFINER` dira, beraz taulak ukitu ditzakete, baina weba ezin da taulara zuzenean sartu (adibidez SQL injekzio baten bidez). Ondoren weba osorik probatu zen (zerrenda, gehitu, ezabatu, login okerra):
+
+![intranet_web EXECUTE bakarrik eta weba probatuta](irudiak/db-02b-revoke.png)
+
+### 2.3. Bistak (ikuspegiak)
 
 | Bista | Zutabeak | Jatorria | `DEFINER` / segurtasuna | Nork erabiltzen du |
 |---|---|---|---|---|
-| `v_erabiltzaileak` | `id`, `izena` | `erabiltzaileak` (`pasahitza` kanpoan) | `admin_intranet@192.168.1.%` · `SQL SECURITY DEFINER` | Arreta, Finantzak, Tailer (`SELECT`) |
-| `v_iruzkinak` | `id`, `erabiltzaile_id`, `testua`, `data` | `iruzkinak` | `admin_intranet@192.168.1.%` · `SQL SECURITY DEFINER` | Arreta, Finantzak, Tailer (`SELECT`) |
+| `v_erabiltzaileak` | `id`, `izena` | `erabiltzaileak` (`pasahitza` eta `gatza` kanpoan) | `admin_intranet@192.168.1.%` · `SQL SECURITY DEFINER` | `rola_irakurlea` (Arreta, Finantzak, Tailer) |
+| `v_iruzkinak` | `id`, `erabiltzaile_id`, `testua`, `data` | `iruzkinak` | `admin_intranet@192.168.1.%` · `SQL SECURITY DEFINER` | `rola_irakurlea` (Arreta, Finantzak, Tailer) |
 
 ```sql
 CREATE VIEW v_erabiltzaileak AS SELECT id, izena FROM erabiltzaileak;
 CREATE VIEW v_iruzkinak AS SELECT id, erabiltzaile_id, testua, data FROM iruzkinak;
-GRANT SELECT ON intranet_db.v_erabiltzaileak TO 'Arreta-Tuning'@'%';
-GRANT SELECT ON intranet_db.v_iruzkinak      TO 'Arreta-Tuning'@'%';
--- berdin Finantzak-Tuning eta Tailer-Tuning
 ```
 
-`SQL SECURITY DEFINER` denez, bista sortzailearen baimenekin exekutatzen da: sail-erabiltzaileek bistak irakur ditzakete, baina **ez dute taula bakar baten gaineko baimenik** (ezin dute `erabiltzaileak.pasahitza` ikusi, ezta ezer aldatu ere).
+`SQL SECURITY DEFINER` denez, bista sortzailearen baimenekin exekutatzen da: sail-erabiltzaileek bistak irakur ditzakete, baina **ez dute taula bakar baten gaineko baimenik** (ezin dute `erabiltzaileak.pasahitza` ikusi, ezta ezer aldatu ere). MySQL-k ez du sinonimorik (`SYNONYM`); bistek betetzen dute funtzio hori, taulei izen eta eduki egokitua emanez.
 
-**Baimenak erabiltzaile bakoitzeko (`SHOW GRANTS`):**
+### 2.4. Administratzailea: LAN-etik bai, kanpotik ez
 
-| Erabiltzailea (saila) | `SHOW GRANTS` |
-|---|---|
-| `intranet_web@localhost` | `EXECUTE ON intranet_db.*` |
-| `admin_intranet@192.168.1.%` | `ALL ON intranet_db.*`, `CREATE USER`, `ROLE_ADMIN`, `SELECT ON mysql.*` |
-| `IT-Tuning@%` | `ALL ON intranet_db.* WITH GRANT OPTION` |
-| `Arreta-Tuning@%`, `Finantzak-Tuning@%`, `Tailer-Tuning@%` | `SELECT` bi bistetan bakarrik |
-| `glpi@localhost` | `ALL ON glpi.*` |
+MySQL-k kontua **erabiltzailea + jatorria** (`'admin_intranet'@'192.168.1.%'`) gisa gordetzen du. Konexio bat iristean, jatorriko IPa begiratzen du: `192.168.1.x` ez bada, `Access denied` ematen du, pasahitza zuzena izan arren.
 
-**Justifikazioa:** sail bakoitzak behar duena bakarrik du (pribilegio minimoa). Weba eta GLPI `localhost`-etik bakarrik konekta daitezke, eta administratzailea LAN-etik bakarrik.
-
-**Administratzailea sare lokaletik bakarrik:** `admin_intranet` lehen `192.168.%.%`-tik konekta zitekeen (kanpoko 192.168.71.x sarea barne). Orain `192.168.1.%` bakarrik (VM-en LAN-a). Bi bisten `DEFINER`-a zenez, lehenik bistak `root`-era aldatu ziren, gero erabiltzailea berrizendatu (`RENAME USER`, baimenak eta pasahitza mantenduz) eta azkenik bistak erabiltzaile berrira itzuli. Kanpotik DBeaver-ekin konektatzeko, SSH tunela VM 111-era.
+- Lehen `192.168.%.%` zen (kanpoko 192.168.71.x sarea barne). Orain `192.168.1.%` (VM-en LAN-a). Bi bisten `DEFINER`-a zenez, lehenik bistak `root`-era aldatu ziren, gero erabiltzailea berrizendatu (`RENAME USER`, baimenak eta pasahitza mantenduz) eta azkenik bistak erabiltzaile berrira itzuli.
+- **LAN-etik proba:** `mysql -h 192.168.1.22 -u admin_intranet -p` → konektatuta, `admin_intranet@192.168.1.%` kontuarekin.
+- **Kanpotik proba:** ikasgelako sareko PC batetik (192.168.71.x) MySQL-ren ataka (3306) itxita dago pfSense-n; intraneta (443) bai.
+- **Kanpotik DBeaver-ekin** (administratzailea etxetik edo ikasgelatik): *SSH* fitxan `192.168.71.240` (`admin3taldea`), eta *Main* fitxan host **`192.168.1.22`** (ez `localhost`). Horrela konexioa 192.168.1.22-tik iristen da MySQL-ra eta `192.168.1.%` kontuarekin bat egiten du. `localhost` jarriz gero, jatorria 127.0.0.1 litzateke eta ukatu egingo luke.
 
 ![admin_intranet LAN-ean bakarrik](irudiak/db-02c-admin-lan.png)
 
-![Erabiltzaileak](irudiak/db-02-erabiltzaileak.png)
+![Administratzailea LAN-etik konektatzen da](irudiak/db-02f-admin-lan-proba.png)
 
-**Pribilegio minimoa:** weba prozeduren bidez bakarrik ibiltzen denez, `intranet_web`-i taulen gaineko baimen zuzenak kendu zaizkio (`REVOKE SELECT, INSERT` eta `REVOKE DELETE`). Orain `EXECUTE` bakarrik du. Prozedurak `SQL SECURITY DEFINER` dira, beraz taulak ukitu ditzakete, baina weba ezin da taulara zuzenean sartu (adibidez SQL injekzio baten bidez). Ondoren weba osorik probatu zen (zerrenda, gehitu, ezabatu, login okerra):
+![Kanpotik MySQL ez dago eskuragarri](irudiak/db-02g-kanpotik.png)
 
-![intranet_web EXECUTE bakarrik eta weba probatuta](irudiak/db-02b-revoke.png)
+### 2.5. Pasahitzak hash-ekin
+
+Intraneteko pasahitzak ez dira testu garbian gordetzen: `pasahitza = SHA2(gatza + pasahitza, 256)`, eta erabiltzaile bakoitzak bere **gatza** (*salt*, 16 karaktere) du. Horrela bi erabiltzailek pasahitz bera badute ere, hash desberdinak dituzte.
+
+- `gatza` zutabe berria; `pasahitza` `VARCHAR(255)`.
+- Lehendik zeuden 3 pasahitzak transakzio batean bihurtu ziren: denak egiaztatu ondoren `COMMIT` (bestela `ROLLBACK`).
+- `trg_erabiltzaileak_bi_hash` (BEFORE INSERT) eta `trg_erabiltzaileak_bu_hash` (BEFORE UPDATE): pasahitz berriak automatikoki hashatzen dituzte.
+- `erabiltzailea_egiaztatu` prozedurak sartutako pasahitza gatzarekin hashatu eta konparatzen du. **PHP-a ez da aldatu** eta erabiltzaileen pasahitzak berdinak dira.
+- Proba: behin-behineko erabiltzaile bat sortu (triggerrak hashatu zuen), weban login zuzena → `success`, okerra → `fail`, eta ezabatu.
+
+![Pasahitzak hash-ekin eta login-a probatuta](irudiak/db-02e-pasahitzak.png)
 
 ---
 
@@ -191,10 +240,12 @@ PHP fitxategiek klaseko patroia mantentzen dute (PDO, `prepare` / `bindParam` / 
 |---|---|
 | Funtzioak (bat baino gehiago) | 3. atala: 3 funtzio |
 | Prozedurak (bat baino gehiago) | 3. atala: 4 CRUD + 2 ataza-prozedura (IF, WHILE, HANDLER) |
-| Triggerrak (bat baino gehiago) | 3. eta 5. atalak: 7 trigger (historikoa + balidazioa) |
+| Triggerrak (bat baino gehiago) | 3., 2.5 eta 5. atalak: 9 trigger (historikoa, balidazioa eta pasahitzen hash-a) |
 | Ataza automatizatuak | 6. atala: 2 gertaera + `ataza_loga` |
-| Bistak | 2. atala: `v_erabiltzaileak`, `v_iruzkinak` |
-| Erabiltzaileak eta baimenak | 2. atala: pribilegio minimoa (`intranet_web` = `EXECUTE`), administratzailea LAN-etik bakarrik |
+| Bistak | 2.3: `v_erabiltzaileak`, `v_iruzkinak` (konfigurazioa eta erabiltzaileak zehaztuta) |
+| Erabiltzaileak eta baimenak (taldeak) | 2.1-2.2: rolak (`rola_irakurlea`, `rola_admin`), pribilegio minimoa (`intranet_web` = `EXECUTE`) |
+| Zerbitzariari atzipena | 2.4: administratzailea LAN-etik bai (probatuta), kanpotik ez (probatuta) |
+| Segurtasuna: pasahitzak | 2.5: SHA-256 + gatza, triggerrek automatikoki |
 | Babeskopia (errutinak eta gertaerak barne) | 6. atala |
 | Aplikazioa prozeduren bidez | 7. atala |
 
