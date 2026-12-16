@@ -11,7 +11,7 @@
 --  Edukia:
 --    1. Taula berriak: historikoa, ataza_loga, eguneko_estatistikak
 --    2. CRUD prozedurak (weba prozeduren bidez bakarrik)
---    2b. Pasahitzak hash-ekin (SHA-256 + gatza)
+--    2b. Pasahitzak hash-ekin (SHA-256)
 --    3. Triggerrak (historikoa + balidazioa)
 --    4. Funtzioak
 --    5. Ataza-prozedurak (IF, WHILE, HANDLER)
@@ -78,17 +78,13 @@ DROP PROCEDURE IF EXISTS iruzkina_ezabatu;
 DELIMITER //
 
 -- Login: izena eta pasahitza zuzenak badira, id eta izena itzultzen ditu.
--- Pasahitza erabiltzailearen gatzarekin hashatzen da eta gordetako hash-arekin konparatu.
--- (gatza IS NULL: oraindik hashatu gabeko erabiltzailea. Bihurketa bitartean edo
--- huts egiten badu ere login-ak funtzionatzen jarraitzen du. Bihurtu ondoren
--- ez dago horrelakorik: triggerrek beti jartzen dute gatza.)
+-- Sartutako pasahitza hashatu eta gordetako hash-arekin konparatzen da.
 CREATE PROCEDURE erabiltzailea_egiaztatu(IN p_izena VARCHAR(50), IN p_pasahitza VARCHAR(50))
 BEGIN
     SELECT id, izena
     FROM erabiltzaileak
     WHERE izena = p_izena
-      AND (   pasahitza = SHA2(CONCAT(gatza, p_pasahitza), 256)
-           OR (gatza IS NULL AND pasahitza = p_pasahitza));
+      AND pasahitza = SHA2(p_pasahitza, 256);
 END //
 
 -- Iruzkin guztiak, berrienak lehenengo. app.js-k id, erabiltzaile_id,
@@ -123,14 +119,12 @@ DELIMITER ;
 
 
 -- =====================================================================
--- 2b. PASAHITZAK HASH-EKIN (SHA-256 + gatza)
---     Pasahitzak ez dira testu garbian gordetzen. Erabiltzaile bakoitzak
---     bere gatza (salt) du: pasahitza = SHA2(gatza + pasahitza, 256).
+-- 2b. PASAHITZAK HASH-EKIN (SHA-256)
+--     Pasahitzak ez dira testu garbian gordetzen: pasahitza = SHA2(pasahitza, 256).
 --     PHP-a ez da aldatzen: erabiltzailea_egiaztatu prozedurak egiten du
 --     konparaketa. Pasahitz berriak triggerrek hashatzen dituzte.
 -- =====================================================================
 
-DROP PROCEDURE IF EXISTS pr_pasahitz_zutabeak;
 DROP PROCEDURE IF EXISTS pr_pasahitzak_hashatu;
 -- Bihurketan zehar hash-triggerrek ez dute jardun behar (bi aldiz ez hashatzeko)
 DROP TRIGGER IF EXISTS trg_erabiltzaileak_bi_hash;
@@ -138,39 +132,34 @@ DROP TRIGGER IF EXISTS trg_erabiltzaileak_bu_hash;
 
 DELIMITER //
 
--- gatza zutabea gehitu eta pasahitza luzatu (behin bakarrik)
-CREATE PROCEDURE pr_pasahitz_zutabeak()
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM information_schema.COLUMNS
-                   WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'erabiltzaileak' AND COLUMN_NAME = 'gatza') THEN
-        ALTER TABLE erabiltzaileak
-            MODIFY pasahitza VARCHAR(255) NOT NULL,
-            ADD COLUMN gatza CHAR(16) NULL AFTER pasahitza;
-    END IF;
-END //
-
--- Testu garbian dauden pasahitzak (gatza IS NULL) hashatu. Transakzio batean:
+-- Testu garbian dauden pasahitzak hashatu (SHA-256 hash-a 64 karaktere
+-- hamaseitar da; horrela ez direnak testu garbian daude). Transakzio batean:
 -- denak ondo egiaztatzen badira COMMIT, bestela ROLLBACK eta errorea.
 CREATE PROCEDURE pr_pasahitzak_hashatu()
 BEGIN
     DECLARE v_guztira INT DEFAULT 0;
     DECLARE v_ondo    INT DEFAULT 0;
 
+    -- Hash-ak 64 karaktere behar ditu
+    IF (SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'erabiltzaileak'
+          AND COLUMN_NAME = 'pasahitza') < 64 THEN
+        ALTER TABLE erabiltzaileak MODIFY pasahitza VARCHAR(255) NOT NULL;
+    END IF;
+
     DROP TEMPORARY TABLE IF EXISTS tmp_pasahitzak;
     CREATE TEMPORARY TABLE tmp_pasahitzak AS
-        SELECT id, pasahitza FROM erabiltzaileak WHERE gatza IS NULL;
+        SELECT id, pasahitza FROM erabiltzaileak
+        WHERE pasahitza NOT REGEXP '^[0-9a-f]{64}$';
     SELECT COUNT(*) INTO v_guztira FROM tmp_pasahitzak;
 
     IF v_guztira > 0 THEN
         START TRANSACTION;
-        -- Ezkerretik eskuinera: lehenik gatza, gero pasahitza gatz berriarekin
-        UPDATE erabiltzaileak
-           SET gatza = HEX(RANDOM_BYTES(8)),
-               pasahitza = SHA2(CONCAT(gatza, pasahitza), 256)
-         WHERE gatza IS NULL;
+        UPDATE erabiltzaileak e JOIN tmp_pasahitzak t ON t.id = e.id
+           SET e.pasahitza = SHA2(t.pasahitza, 256);
         SELECT COUNT(*) INTO v_ondo
           FROM erabiltzaileak e JOIN tmp_pasahitzak t ON t.id = e.id
-         WHERE e.pasahitza = SHA2(CONCAT(e.gatza, t.pasahitza), 256);
+         WHERE e.pasahitza = SHA2(t.pasahitza, 256);
         IF v_ondo = v_guztira THEN
             COMMIT;
         ELSE
@@ -186,30 +175,26 @@ END //
 
 DELIMITER ;
 
-CALL pr_pasahitz_zutabeak();
 CALL pr_pasahitzak_hashatu();
-DROP PROCEDURE pr_pasahitz_zutabeak;
 DROP PROCEDURE pr_pasahitzak_hashatu;
 
 DELIMITER //
 
--- Erabiltzaile berria: gatz berria eta pasahitza hashatuta
+-- Erabiltzaile berria: pasahitza hashatuta gorde
 CREATE TRIGGER trg_erabiltzaileak_bi_hash
 BEFORE INSERT ON erabiltzaileak
 FOR EACH ROW
 BEGIN
-    SET NEW.gatza = HEX(RANDOM_BYTES(8));
-    SET NEW.pasahitza = SHA2(CONCAT(NEW.gatza, NEW.pasahitza), 256);
+    SET NEW.pasahitza = SHA2(NEW.pasahitza, 256);
 END //
 
--- Pasahitza aldatzen bada: gatz berria eta pasahitza hashatuta
+-- Pasahitza aldatzen bada: berria hashatuta gorde
 CREATE TRIGGER trg_erabiltzaileak_bu_hash
 BEFORE UPDATE ON erabiltzaileak
 FOR EACH ROW
 BEGIN
     IF NOT (NEW.pasahitza <=> OLD.pasahitza) THEN
-        SET NEW.gatza = HEX(RANDOM_BYTES(8));
-        SET NEW.pasahitza = SHA2(CONCAT(NEW.gatza, NEW.pasahitza), 256);
+        SET NEW.pasahitza = SHA2(NEW.pasahitza, 256);
     END IF;
 END //
 

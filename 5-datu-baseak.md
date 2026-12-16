@@ -15,7 +15,7 @@
 
 | Taula | Zertarako |
 |---|---|
-| `erabiltzaileak` | Intraneteko erabiltzaileak (`id`, `izena`, `pasahitza` hash-ekin, `gatza`) |
+| `erabiltzaileak` | Intraneteko erabiltzaileak (`id`, `izena`, `pasahitza` SHA-256 hash-ekin) |
 | `iruzkinak` | Iruzkinak (`id`, `erabiltzaile_id`, `testua`, `data`) |
 | `historikoa` | Aldaketa guztien historikoa (triggerrek betetzen dute) |
 | `ataza_loga` | Ataza automatikoen loga (noiz, emaitza, mezua) |
@@ -89,7 +89,7 @@ Sailetako kontuak `%` dira (LAN-eko edozein ekipotik), baina MySQL-ren ataka (33
 
 | Bista | Zutabeak | Jatorria | `DEFINER` / segurtasuna | Nork erabiltzen du |
 |---|---|---|---|---|
-| `v_erabiltzaileak` | `id`, `izena` | `erabiltzaileak` (`pasahitza` eta `gatza` kanpoan) | `admin_intranet@192.168.1.%` · `SQL SECURITY DEFINER` | `rola_irakurlea` (Arreta, Finantzak, Tailer) |
+| `v_erabiltzaileak` | `id`, `izena` | `erabiltzaileak` (`pasahitza` kanpoan) | `admin_intranet@192.168.1.%` · `SQL SECURITY DEFINER` | `rola_irakurlea` (Arreta, Finantzak, Tailer) |
 | `v_iruzkinak` | `id`, `erabiltzaile_id`, `testua`, `data` | `iruzkinak` | `admin_intranet@192.168.1.%` · `SQL SECURITY DEFINER` | `rola_irakurlea` (Arreta, Finantzak, Tailer) |
 
 ```sql
@@ -116,12 +116,12 @@ MySQL-k kontua **erabiltzailea + jatorria** (`'admin_intranet'@'192.168.1.%'`) g
 
 ### 2.5. Pasahitzak hash-ekin
 
-Intraneteko pasahitzak ez dira testu garbian gordetzen: `pasahitza = SHA2(gatza + pasahitza, 256)`, eta erabiltzaile bakoitzak bere **gatza** (*salt*, 16 karaktere) du. Horrela bi erabiltzailek pasahitz bera badute ere, hash desberdinak dituzte.
+Intraneteko pasahitzak ez dira testu garbian gordetzen: `pasahitza = SHA2(pasahitza, 256)` (64 karaktere hamaseitar). Taula irakurtzen duenak ez du pasahitza ikusten, hash-a baizik.
 
-- `gatza` zutabe berria; `pasahitza` `VARCHAR(255)`.
+- `pasahitza` `VARCHAR(255)`.
 - Lehendik zeuden 3 pasahitzak transakzio batean bihurtu ziren: denak egiaztatu ondoren `COMMIT` (bestela `ROLLBACK`).
 - `trg_erabiltzaileak_bi_hash` (BEFORE INSERT) eta `trg_erabiltzaileak_bu_hash` (BEFORE UPDATE): pasahitz berriak automatikoki hashatzen dituzte.
-- `erabiltzailea_egiaztatu` prozedurak sartutako pasahitza gatzarekin hashatu eta konparatzen du. **PHP-a ez da aldatu** eta erabiltzaileen pasahitzak berdinak dira.
+- `erabiltzailea_egiaztatu` prozedurak sartutako pasahitza hashatu eta gordetako hash-arekin konparatzen du (`pasahitza = SHA2(p_pasahitza, 256)`). **PHP-a ez da aldatu** eta erabiltzaileen pasahitzak berdinak dira.
 - Proba: behin-behineko erabiltzaile bat sortu (triggerrak hashatu zuen), weban login zuzena → `success`, okerra → `fail`, eta ezabatu.
 
 ![Pasahitzak hash-ekin eta login-a probatuta](irudiak/db-02e-pasahitzak.png)
@@ -245,7 +245,7 @@ PHP fitxategiek klaseko patroia mantentzen dute (PDO, `prepare` / `bindParam` / 
 | Bistak | 2.3: `v_erabiltzaileak`, `v_iruzkinak` (konfigurazioa eta erabiltzaileak zehaztuta) |
 | Erabiltzaileak eta baimenak (taldeak) | 2.1-2.2: rolak (`rola_irakurlea`, `rola_admin`), pribilegio minimoa (`intranet_web` = `EXECUTE`) |
 | Zerbitzariari atzipena | 2.4: administratzailea LAN-etik bai (probatuta), kanpotik ez (probatuta) |
-| Segurtasuna: pasahitzak | 2.5: SHA-256 + gatza, triggerrek automatikoki |
+| Segurtasuna: pasahitzak | 2.5: SHA-256, triggerrek automatikoki |
 | Babeskopia (errutinak eta gertaerak barne) | 6. atala |
 | Aplikazioa prozeduren bidez | 7. atala |
 
