@@ -30,7 +30,7 @@ GRANT CREATE USER, ROLE_ADMIN ON *.* TO 'admin_intranet'@'192.168.1.%' WITH GRAN
 
 -- =====================================================================
 -- 2. BISTAK (ikuspegiak)
---    v_erabiltzaileak: erabiltzaileen zerrenda, pasahitzik eta gatzik gabe.
+--    v_erabiltzaileak: erabiltzaileen zerrenda, pasahitzik gabe.
 --    v_iruzkinak:      iruzkin guztiak, egilearen id-arekin.
 -- =====================================================================
 
