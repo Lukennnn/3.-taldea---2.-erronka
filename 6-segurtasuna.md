@@ -1,7 +1,7 @@
 # Segurtasuna — TungTunning
 
 > **Enpresa:** TungTunning (tuning tailerra) · **Taldea:** 3. taldea · **Erronka:** 2.
-> **Edukia:** sare diseinua, pfSense, DMZ, VPNa, kontuen segurtasuna, honeypot-a, IDS eta ahultasun-auditoria.
+> **Edukia:** sare diseinua, pfSense, DMZ, VPNa, kontuen segurtasuna, honeypot-a eta IDS.
 > **Araua:** egin, dokumentatu eta justifikatu; dokumentazioak benetako konfigurazioarekin bat etorri behar du.
 
 ---
@@ -81,7 +81,7 @@
 | Kanpora irten | **EZ**: pfSense-ko DMZ arau batek honeypot-etik irteten den guztia blokeatzen du (Internet, LAN eta suebakia), eta log-ean gordetzen du |
 | LAN-etik sartu | **BAI**: LAN-eko "Default allow LAN to any" arauari esker (proba: `ping 192.168.20.22` LAN-etik → 3/3 erantzun; 22 eta 2222 atakak irekita) |
 
-**Justifikazioa:** honeypot-a erasotzaileak erakartzeko makina zaurgarria da. Norbaitek hura hartzen badu, ezin du handik beste inora jo (ez Internetera, ez LAN-era). Horregatik bere araua DMZ-ko beste guztien **gainean** dago (pfSense-k goitik behera aplikatzen ditu arauak, eta lehenengoak balio du). LAN-etik, berriz, sar daiteke, auditoria eta frogak egiteko.
+**Justifikazioa:** honeypot-a erasotzaileak erakartzeko makina zaurgarria da. Norbaitek hura hartzen badu, ezin du handik beste inora jo (ez Internetera, ez LAN-era). Horregatik bere araua DMZ-ko beste guztien **gainean** dago (pfSense-k goitik behera aplikatzen ditu arauak, eta lehenengoak balio du). LAN-etik, berriz, sar daiteke, egiaztapenak egiteko.
 
 **Firewall → Rules → DMZ: honeypot-aren blokeo-araua lehenengoa:**
 
@@ -140,57 +140,6 @@ alert tcp any any -> 192.168.20.22 [22,2222] (msg:"HONEYPOT: SSH saiakera honeyp
 
 ---
 
-## 7. Ahultasun-auditoria (HACK)
-
-Honeypot-a (makina zaurgarria) eta enpresako zerbitzariak auditatu ditugu, **kutxa zuriko** ikuspegitik (sareko ezagutza osoarekin). LAN-eko ekipo bat erabili dugu lan-estazio gisa (`192.168.1.22`), klaseko tresnarekin: **nmap** (informazio bilketa eta ahultasunen azterketa).
-
-### Fase 1 — Helburuak eta mugak
-
-| Elementua | Zehaztapena |
-|---|---|
-| Helburua | Honeypot-aren eta zerbitzarien ahultasunak aurkitu eta sailkatu, eta hobetzeko neurriak proposatu |
-| Esparrua (scope) | Honeypot-a (`192.168.20.22`, DMZ) eta LAN zerbitzariak: pfSense (`192.168.1.1`), WServer (`192.168.1.2`), intraneta (`192.168.1.22`) |
-| Mugak | Ekoizpen-zerbitzariak ez dira ukitu; eskaneatze eta azterketa bakarrik egin da |
-| Mota | Kutxa zuria (white box): sistemen ezagutza osoa dugu |
-
-### Fase 2 — Informazio bilketa (nmap)
-
-Ataka guztiak eta zerbitzuen bertsioak eskaneatu ditugu (`nmap -sS -sV -p-`), eta autentifikazio-metodoak NSE scriptekin.
-
-**Honeypot-a (`192.168.20.22`):** bi SSH zerbitzu ditu — `22` ataka Ubuntu-ren kudeaketa erreala da, eta `2222` ataka **Debian SSH faltsu bat** (amua, erasotzailea erakartzeko). Biek **pasahitza bidezko sarbidea** onartzen dute.
-
-![](irudiak/seg-12-nmap-honeypot.png)
-
-**Enpresako zerbitzariak (LAN):**
-
-| Zerbitzaria | Ataka irekiak (nmap) |
-|---|---|
-| pfSense `192.168.1.1` | 53 (DNS Unbound), 80 (web kudeaketa) |
-| WServer `192.168.1.2` | 22 (SSH), 53 (DNS), 135/139/445 (SMB), 3389 (RDP) |
-| Intraneta `192.168.1.22` | 21 (FTP vsftpd), 22 (SSH), 80/443 (Apache), 3306 (MySQL 8.4) |
-
-### Fase 3 — Larritasunaren araberako analisia eta sailkapena
-
-| Ahultasuna | Non | Larritasuna | Arrisku-azalpena |
-|---|---|---|---|
-| SSH pasahitzez + kredentzial ahulak | Honeypot `2222` | **Altua** | Pasahitz ahulekin arriskutsua; indar-gordineko erasoen aurrean ahula |
-| Debian SSH bertsio zaharra (9.2) | Honeypot `2222` | Ertaina | Bertsio zaharrak ahultasun ezagunak izan ditzake |
-| SMB agerian (445) + RDP (3389) | WServer | Ertaina | Zerbitzu arriskutsuak; LAN barruan baino ez egon behar |
-| MySQL agerian (3306) | Intraneta | Ertaina | DBra sare osotik iristen da; LAN-era mugatu behar |
-| FTP (21, zifratu gabe) | Intraneta | Baxua | FTP anonimoa; kredentzialik gabeko edukia soilik |
-
-### Hobetzeko neurriak (proposamena)
-
-Auditorian aurkitutako ahultasunetatik abiatuta, segurtasuna hobetzeko neurri hauek proposatzen ditugu:
-
-- SSH-n **pasahitza desgaitu** eta **gako publikoa (SSH key)** bakarrik erabili; `root`-en saio-hasiera debekatu (`PermitRootLogin no`).
-- **Fail2ban** instalatu, indar-gordineko saiakerak IPz blokeatzeko.
-- Zerbitzu arriskutsuak (SMB, RDP, MySQL) **LAN-era mugatu** suebakian, eta kanpora inoiz ez atera.
-- Softwarea **eguneratuta** eduki (SSH eta zerbitzuen bertsio berriak).
-- IDS-a (Suricata) martxan mantendu, erasoak garaiz detektatzeko.
-
----
-
 ## Laburpena
 
 - [x] Sare diseinu egokia
@@ -200,7 +149,6 @@ Auditorian aurkitutako ahultasunetatik abiatuta, segurtasuna hobetzeko neurri ha
 - [x] Kontuak blokeatzeko politika (5 saiakera / 15 min)
 - [x] Honeypot-a DMZ-n: kanpora irten ezin, LAN-etik atzigarri
 - [x] IDS (Suricata) martxan WAN-en eta DMZ-n; honeypot-aren erasoak detektatuta (erasotzailearen IPa)
-- [x] Ahultasun-auditoria 3 fasetan (nmap) + hobetzeko neurriak
 
 ---
 
