@@ -61,4 +61,5 @@ GRANT EXECUTE ON intranet_db.* TO 'intranet_web'@'localhost';
 FLUSH PRIVILEGES;
 
 -- Hurrengo urratsa: iruzkina_ezabatu prozedura, historikoa, triggerrak, funtzioak eta gertaerak
---   sudo mysql < intranet_db_automatizazioa.sql
+--   sudo mysql < intranet_db_erabiltzaileak.sql    (bistak, rolak, erabiltzaileak)
+--   sudo mysql < intranet_db_automatizazioa.sql    (historikoa, triggerrak, gertaerak, pasahitzen hash-a)
